@@ -1,11 +1,11 @@
-import { buildWorld } from './world.js';
-import { Player } from './player.js';
-import { SUITS } from './suits.js';
-import { Renderer } from './render.js';
-import { createInput } from './input.js';
+import { buildWorld } from './world.js?v=9';
+import { Player } from './player.js?v=9';
+import { SUITS } from './suits.js?v=9';
+import { Renderer } from './render.js?v=9';
+import { createInput } from './input.js?v=9';
 
-import { FX } from './fx.js';
-import { Sfx } from './audio.js';
+import { FX } from './fx.js?v=9';
+import { Sfx } from './audio.js?v=9';
 
 const canvas = document.getElementById('game');
 const world = buildWorld();
