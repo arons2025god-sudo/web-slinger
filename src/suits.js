@@ -57,12 +57,12 @@ export const SUITS = [
     sound: { noise: 1.0, tone: 0.22, f0: 190, f1: 640, dur: 0.16, gain: 0.24, clicks: 0 },
   },
   {
-    // TASM 1: the dark charcoal suit with black webbing over everything
+    // TASM 1: dark charcoal suit with black webbing and big white lenses
     id: 'amazing-1',
     name: 'Amazing Suit',
     saga: 'Amazing Duology',
-    primary: 0x2e333b,
-    secondary: 0x1c2026,
+    primary: 0x3a4049,
+    secondary: 0x24282f,
     accent: 0xe8ecf2,
     eye: 0xe8ecf2,
     eyeBorder: 0x05070a,
@@ -71,10 +71,10 @@ export const SUITS = [
     webType: 'shooter',
     webRange: 25,
     look: {
-      torso: '#2e333b', head: '#2e333b',
-      upperArm: '#2e333b', forearm: '#2e333b', hand: '#282c33',
-      thigh: '#2a2e35', boot: '#1f2329', bootSplit: 0.35,
-      web: '#0d1015', trim: '#3d434d',
+      torso: '#3a4049', head: '#3a4049',
+      upperArm: '#3a4049', forearm: '#3a4049', hand: '#30353d',
+      thigh: '#343a42', boot: '#262b32', bootSplit: 0.35,
+      web: '#0f1217', trim: '#59616e',
       emblem: { type: 'spider', color: '#0d1015', scale: 1.0 },
       eyes: { type: 'big', color: '#e8ecf2', rim: '#05070a', scale: 1.4 },
       shooter: { color: '#1c2026', led: '#7dfc8a' },
@@ -248,7 +248,7 @@ export const SUITS = [
     sound: { noise: 1.0, tone: 0.14, f0: 240, f1: 760, dur: 0.14, gain: 0.21, clicks: 0 },
   },
   {
-    // Stealth suit (Night Monkey, FFH): all black with black webbing and pale lenses
+    // Stealth suit (Night Monkey, FFH): all black with black webbing, harness and pale lenses
     id: 'mcu-stealth',
     name: 'Stealth Suit',
     saga: 'Far From Home',
@@ -265,7 +265,7 @@ export const SUITS = [
       torso: '#1a1e28', flank: '#12151c', head: '#1a1e28',
       upperArm: '#1a1e28', forearm: '#161a22', hand: '#12151b',
       thigh: '#171b24', boot: '#101318', bootSplit: 0.4,
-      web: '#0b0e14', trim: '#2a3140', belt: '#232a36',
+      web: '#0b0e14', trim: '#455064', belt: '#5b6678', straps: '#3a4454',
       emblem: { type: 'none', color: '#cfd8e3', scale: 1 },
       eyes: { type: 'round', color: '#dfe7ee', rim: '#05070c', scale: 1.15 },
       shooter: { color: '#1c2028', led: '#8fa3bd' },
