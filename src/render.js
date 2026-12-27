@@ -285,7 +285,7 @@ export class Renderer {
     }
 
     // back arm
-    let hand = limb(0, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, c.upperArm, c.forearm, 0.15);
+    let hand = limb(-0.14, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, c.upperArm, c.forearm, 0.15);
     this.drawCircle(ctx, hand[0], hand[1], 0.1, c.hand, black);
     // back leg
     let foot = limb(0, HIP, pose.legL[0], 0.48, pose.legL[1], 0.48, 0.21, c.thigh, c.boot, c.bootSplit);
@@ -347,6 +347,18 @@ export class Renderer {
       ctx.stroke();
     }
 
+    // stealth harness straps
+    if (look.straps) {
+      ctx.strokeStyle = look.straps;
+      ctx.lineWidth = 0.05;
+      ctx.beginPath();
+      ctx.moveTo(-0.15, -1.4);
+      ctx.lineTo(0.12, -1.12);
+      ctx.moveTo(0.15, -1.4);
+      ctx.lineTo(-0.12, -1.12);
+      ctx.stroke();
+    }
+
     // raised web pattern on the torso
     if (look.web) {
       this.drawWebLines(ctx, -0.22, -1.42, 0.44, 0.42, look.web, 0.022);
@@ -380,7 +392,7 @@ export class Renderer {
     }
 
     // front arm
-    hand = limb(0, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, c.upperArm, c.forearm, 0.15);
+    hand = limb(0.14, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, c.upperArm, c.forearm, 0.15);
     this.drawCircle(ctx, hand[0], hand[1], 0.1, c.hand, black);
 
     // gold arm bands (iron spider / integrated)
@@ -692,8 +704,8 @@ function poseFor(p, t) {
     const a = Math.sin(t * 12);
     return {
       lean: 0.14,
-      armR: [-0.85 * a, 0.95],
-      armL: [0.85 * a, 0.95],
+      armR: [0.25 - 0.7 * a, 0.9],
+      armL: [-0.25 + 0.7 * a, 0.9],
       legR: [0.75 * a, -0.55],
       legL: [-0.75 * a, -0.55],
     };
@@ -711,8 +723,8 @@ function poseFor(p, t) {
   const br = Math.sin(t * 1.8) * 0.03;
   return {
     lean: 0,
-    armR: [0.14 + br, 0.16],
-    armL: [-0.14 - br, 0.16],
+    armR: [0.42 + br, -0.12],
+    armL: [-0.42 - br, 0.12],
     legR: [0.07, -0.03],
     legL: [-0.07, -0.03],
   };
