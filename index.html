@@ -3,70 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Web Slinger</title>
+<link rel="icon" href="data:,">
+<title>Web Slinger 2D</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0f1e; touch-action: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #070a16; touch-action: none; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
   canvas { display: block; }
 
-  #hud { position: fixed; inset: 0; pointer-events: none; }
-  #stats { position: absolute; top: 14px; left: 14px; background: rgba(8, 12, 24, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.5; letter-spacing: 0.04em; }
-  #stats b { color: #ff4453; font-weight: 700; }
-  #crosshair { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; }
-  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: rgba(255, 255, 255, 0.85); }
-  #crosshair::before { left: 12px; top: 0; width: 2px; height: 26px; }
-  #crosshair::after { top: 12px; left: 0; height: 2px; width: 26px; }
-  #crosshair.ready::before, #crosshair.ready::after { background: #3bec97; }
-  #hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.08em; opacity: 0.6; white-space: nowrap; }
-
-  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1b2747, #060912 70%); text-align: center; padding: 24px; }
-  #start h1 { font-size: 42px; letter-spacing: 0.16em; font-weight: 800; }
-  #start h1 span { color: #ff4453; }
-  #start p { font-size: 14px; opacity: 0.75; max-width: 420px; line-height: 1.6; }
-  #start button { margin-top: 10px; font: inherit; font-weight: 700; letter-spacing: 0.12em; padding: 14px 34px; border-radius: 999px; border: 0; background: #ff4453; color: #fff; cursor: pointer; }
-  #start button:active { transform: scale(0.97); }
   .hidden { display: none !important; }
 
+  /* ---------------- HUD ---------------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel { background: rgba(7, 10, 22, 0.78); border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55); }
+
+  #suitCard { position: absolute; top: 12px; left: 12px; padding: 7px 12px 8px; border-radius: 6px; min-width: 148px; }
+  #suitLabel { font-size: 9px; letter-spacing: 0.22em; color: #ff4453; font-weight: 800; }
+  #suitName { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.2; }
+  #suitSaga { font-size: 10px; letter-spacing: 0.12em; opacity: 0.7; text-transform: uppercase; }
+
+  #stats { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 0; }
+  .stat { padding: 5px 14px 6px; text-align: center; }
+  .stat + .stat { border-left: 2px solid rgba(255, 255, 255, 0.25); }
+  .stat span { display: block; font-size: 9px; letter-spacing: 0.2em; opacity: 0.65; }
+  .stat b { font-size: 20px; font-weight: 800; line-height: 1.05; }
+
+  #webBox { position: absolute; top: 12px; right: 12px; padding: 8px 12px 9px; border-radius: 6px; width: 158px; }
+  #webHead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  #webTitle { font-size: 9px; letter-spacing: 0.22em; font-weight: 800; color: #6ea8ff; }
+  #webLabel { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; }
+  #webTrack { height: 10px; background: rgba(255, 255, 255, 0.14); border-radius: 2px; overflow: hidden; }
+  #webFill { height: 100%; width: 100%; background: linear-gradient(90deg, #2f6bff, #6ea8ff); transition: width 0.08s linear; }
+  #webFill.organic { background: linear-gradient(90deg, #e0242f, #ff8b94); }
+
+  #hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.1em; opacity: 0.55; white-space: nowrap; }
+
+  /* ---------------- title screen ---------------- */
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 38%, #241a52 0%, #0b0f22 55%, #05070f 100%); }
+  #start .kicker { font-size: 11px; letter-spacing: 0.4em; color: #ff4453; font-weight: 800; margin-bottom: 10px; }
+  #start h1 { font-size: clamp(40px, 11vw, 88px); line-height: 0.92; font-weight: 900; letter-spacing: -0.02em; text-shadow: 5px 5px 0 #ff4453; }
+  #start h1 em { font-style: normal; color: #6ea8ff; }
+  #start .sub { margin-top: 16px; font-size: 13px; letter-spacing: 0.16em; opacity: 0.7; max-width: 460px; line-height: 1.7; }
+  #start button { margin-top: 26px; font: inherit; font-weight: 900; letter-spacing: 0.16em; font-size: 16px; padding: 15px 42px; border-radius: 6px; border: 2px solid #fff; background: #ff4453; color: #fff; cursor: pointer; box-shadow: 5px 5px 0 #000; }
+  #start button:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #000; }
+  #start .keys { margin-top: 20px; font-size: 11px; opacity: 0.5; letter-spacing: 0.08em; line-height: 1.8; }
+
+  /* ---------------- touch controls ---------------- */
   #touch { position: fixed; inset: 0; pointer-events: none; }
-  #stickBase { position: absolute; left: 26px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); pointer-events: auto; touch-action: none; }
-  #stickKnob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
-  #lookZone { position: absolute; left: 36%; right: 0; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
-  #btnWeb { position: absolute; right: 26px; bottom: 150px; width: 84px; height: 84px; border-radius: 50%; border: 0; font: inherit; font-weight: 800; letter-spacing: 0.08em; background: #ff4453; color: #fff; pointer-events: auto; touch-action: none; }
-  #btnJump { position: absolute; right: 118px; bottom: 50px; width: 70px; height: 70px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); font: inherit; font-weight: 700; font-size: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; pointer-events: auto; touch-action: none; }
-  #btnSuit { position: absolute; left: 26px; bottom: 172px; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); font: inherit; font-weight: 700; font-size: 12px; letter-spacing: 0.06em; background: rgba(255, 255, 255, 0.12); color: #fff; pointer-events: auto; touch-action: none; }
+  #stickBase { position: absolute; left: 22px; bottom: 26px; width: 132px; height: 132px; border-radius: 50%; background: rgba(255, 255, 255, 0.07); border: 2px solid rgba(255, 255, 255, 0.28); pointer-events: auto; touch-action: none; }
+  #stickKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255, 255, 255, 0.32); border: 2px solid rgba(255, 255, 255, 0.6); }
+  #btnWeb { position: absolute; right: 22px; bottom: 92px; width: 92px; height: 92px; border-radius: 50%; border: 2px solid #fff; font: inherit; font-weight: 900; letter-spacing: 0.1em; font-size: 13px; background: #ff4453; color: #fff; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6); pointer-events: auto; touch-action: none; }
+  #btnJump { position: absolute; right: 126px; bottom: 40px; width: 72px; height: 72px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.6); font: inherit; font-weight: 800; font-size: 11px; letter-spacing: 0.08em; background: rgba(40, 70, 160, 0.55); color: #fff; pointer-events: auto; touch-action: none; }
+  #btnSuit { position: absolute; left: 24px; bottom: 176px; height: 42px; padding: 0 16px; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.6); font: inherit; font-weight: 800; font-size: 12px; letter-spacing: 0.08em; background: rgba(7, 10, 22, 0.7); color: #fff; pointer-events: auto; touch-action: none; }
+  #btnWeb:active, #btnJump:active, #btnSuit:active { filter: brightness(1.3); }
 </style>
 </head>
 <body>
+<canvas id="game"></canvas>
+
 <div id="hud" class="hidden">
-  <div id="stats">SPEED <b id="hSpeed">0</b> m/s<br>HEIGHT <b id="hHeight">0</b> m<br>SUIT <b id="hSuit">Classic Suit</b><br>WEB <b id="hWeb">100</b></div>
-  <div id="crosshair"></div>
-  <div id="hint">Hold WEB to swing, release to fly</div>
+  <div id="suitCard" class="panel">
+    <div id="suitLabel">SUIT</div>
+    <div id="suitName">Classic Suit</div>
+    <div id="suitSaga">Tobey Trilogy</div>
+  </div>
+  <div id="stats" class="panel">
+    <div class="stat"><span>SPEED</span><b id="hSpeed">0</b></div>
+    <div class="stat"><span>HEIGHT</span><b id="hHeight">0</b></div>
+  </div>
+  <div id="webBox" class="panel">
+    <div id="webHead"><div id="webTitle">WEB</div><div id="webLabel">ORGANIC</div></div>
+    <div id="webTrack"><div id="webFill"></div></div>
+  </div>
+  <div id="hint">Hold WEB to swing · Run into a wall and push up to climb · T changes suit</div>
 </div>
 
 <div id="touch" class="hidden">
-  <div id="lookZone"></div>
   <div id="stickBase"><div id="stickKnob"></div></div>
+  <button id="btnSuit">SUIT</button>
   <button id="btnJump">JUMP</button>
   <button id="btnWeb">WEB</button>
-  <button id="btnSuit">SUIT</button>
 </div>
 
 <div id="start">
-  <h1>WEB <span>SLINGER</span></h1>
-  <p>Swing through the city. Hold WEB to shoot a line, hold it to swing, release to keep your speed.<br>WASD move, mouse look, Space jump, Shift or right click for a second line, T to change suit.</p>
+  <div class="kicker">FAN GAME · HTML5</div>
+  <h1>WEB<br><em>SLINGER</em></h1>
+  <div class="sub">Swing across the city at night.<br>Hold WEB to shoot a line, release to fly. Run into a wall and push up to climb it.</div>
   <button id="startBtn">PLAY</button>
+  <div class="keys">A / D or arrows to run · W / S to climb · SPACE to jump · SHIFT or click to swing · T to change suit</div>
 </div>
 
-<script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
-</script>
 <script type="module">
-import * as THREE from 'three';
-
 // ===== suits.js =====
-// Suits for the prototype. Every suit changes colors, eye shape and web type.
-// webType: "organic" has unlimited web, "shooter" uses a tank that refills on the ground.
+// Suits for the 2D game. Colors, eye shape and web type.
+// webType: "organic" has unlimited web, "shooter" uses a tank that refills on walls and ground.
 const SUITS = [
   {
     id: 'tobey-classic',
@@ -76,25 +106,25 @@ const SUITS = [
     secondary: 0x1c3fa8,
     accent: 0xffffff,
     eye: 0xf6f8ff,
-    eyeBorder: 0x000000,
+    eyeBorder: 0x0a0a0a,
     eyeScale: 1.0,
-    logo: 0x000000,
+    logo: 0x0a0a0a,
     webType: 'organic',
-    webRange: 85,
+    webRange: 56,
   },
   {
     id: 'tobey-black',
     name: 'Black Suit',
     saga: 'Tobey Trilogy',
-    primary: 0x16161e,
-    secondary: 0x16161e,
+    primary: 0x1a1a24,
+    secondary: 0x1a1a24,
     accent: 0xf2f2f2,
     eye: 0xf6f8ff,
     eyeBorder: 0x000000,
-    eyeScale: 1.08,
+    eyeScale: 1.1,
     logo: 0xffffff,
     webType: 'organic',
-    webRange: 88,
+    webRange: 58,
   },
   {
     id: 'amazing-1',
@@ -105,10 +135,10 @@ const SUITS = [
     accent: 0xffffff,
     eye: 0xffffff,
     eyeBorder: 0x0b0b0b,
-    eyeScale: 1.38,
+    eyeScale: 1.35,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 72,
+    webRange: 48,
   },
   {
     id: 'amazing-2',
@@ -119,10 +149,10 @@ const SUITS = [
     accent: 0xffffff,
     eye: 0xffffff,
     eyeBorder: 0x0b0b0b,
-    eyeScale: 1.3,
+    eyeScale: 1.28,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 72,
+    webRange: 48,
   },
   {
     id: 'mcu-homemade',
@@ -133,10 +163,10 @@ const SUITS = [
     accent: 0xdfe4ee,
     eye: 0xf6f8ff,
     eyeBorder: 0x0b0b0b,
-    eyeScale: 1.22,
+    eyeScale: 1.2,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 70,
+    webRange: 46,
   },
   {
     id: 'mcu-stark',
@@ -150,7 +180,7 @@ const SUITS = [
     eyeScale: 1.0,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 75,
+    webRange: 50,
   },
   {
     id: 'mcu-iron-spider',
@@ -164,7 +194,7 @@ const SUITS = [
     eyeScale: 1.05,
     logo: 0xd8a52c,
     webType: 'shooter',
-    webRange: 78,
+    webRange: 52,
   },
   {
     id: 'mcu-integrated',
@@ -178,63 +208,13 @@ const SUITS = [
     eyeScale: 1.0,
     logo: 0xd8a52c,
     webType: 'shooter',
-    webRange: 76,
+    webRange: 50,
   },
 ];
 
-// ===== camera.js =====
-class CameraRig {
-  constructor(camera) {
-    this.camera = camera;
-    this.yaw = 0;
-    this.pitch = -0.22;
-    this.dist = 8;
-    this.current = new THREE.Vector3(0, 30, 12);
-    this.target = new THREE.Vector3();
-  }
+// ===== world.js =====
+// 2D city: buildings with heights and web anchor points. Pure data, no DOM.
 
-  applyLook(dx, dy) {
-    this.yaw -= dx * 0.0022;
-    this.pitch -= dy * 0.0022;
-    this.pitch = Math.max(-1.1, Math.min(0.55, this.pitch));
-  }
-
-  // direction the player is looking, full 3D
-  getLookDir() {
-    const cp = Math.cos(this.pitch);
-    return new THREE.Vector3(
-      -Math.sin(this.yaw) * cp,
-      Math.sin(this.pitch),
-      -Math.cos(this.yaw) * cp
-    ).normalize();
-  }
-
-  // direction the player faces on the ground plane
-  getForward() {
-    return new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-  }
-
-  update(dt, playerPos) {
-    this.target.copy(playerPos).add(new THREE.Vector3(0, 1.6, 0));
-    const cp = Math.cos(this.pitch);
-    const sp = Math.sin(this.pitch);
-    const dir = new THREE.Vector3(
-      Math.sin(this.yaw) * cp,
-      -sp,
-      Math.cos(this.yaw) * cp
-    );
-    const want = this.target.clone().addScaledVector(dir, this.dist);
-    if (want.y < 1.2) want.y = 1.2;
-
-    const k = 1 - Math.exp(-14 * dt);
-    this.current.lerp(want, k);
-
-    this.camera.position.copy(this.current);
-    this.camera.lookAt(this.target);
-  }
-}
-
-// ===== city.js =====
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -245,264 +225,111 @@ function mulberry32(seed) {
   };
 }
 
-let windowTexture = null;
-function getWindowTexture() {
-  if (windowTexture) return windowTexture;
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
-  const g = c.getContext('2d');
-  g.fillStyle = '#2b3448';
-  g.fillRect(0, 0, 64, 64);
-  g.fillStyle = '#8fb4ff';
-  g.fillRect(6, 8, 20, 20);
-  g.fillStyle = '#ffd98a';
-  g.fillRect(38, 8, 20, 20);
-  g.fillStyle = '#8fb4ff';
-  g.fillRect(6, 40, 20, 20);
-  g.fillStyle = '#5d7bb0';
-  g.fillRect(38, 40, 20, 20);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.NearestFilter;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  windowTexture = tex;
-  return tex;
-}
-
-function buildCity(scene) {
-  const rand = mulberry32(20261227);
+function buildWorld(seed = 20261227) {
+  const rand = mulberry32(seed);
   const buildings = [];
   const anchors = [];
+  const WIDTH = 1500;
+  const GROUND = 0;
 
-  const BLOCK = 30;     // size of one city block
-  const STREET = 16;    // street width between blocks
-  const STEP = BLOCK + STREET;
-  const GRID = 6;
-  const HALF = (GRID * STEP) / 2;
+  let x = 6;
+  let index = 0;
+  while (x < WIDTH - 20) {
+    const w = 12 + rand() * 14;
+    const h = 20 + Math.pow(rand(), 1.35) * 72;
+    const b = {
+      x1: x,
+      x2: x + w,
+      h,
+      seed: 1000 + index,
+      tone: Math.floor(rand() * 5),
+      roof: rand() < 0.35 ? 1 : 0,
+    };
+    buildings.push(b);
 
-  scene.background = new THREE.Color(0x0a0f1e);
-  scene.fog = new THREE.Fog(0x0a0f1e, 140, 560);
-
-  const hemi = new THREE.HemisphereLight(0x9fb6ff, 0x1a1a2a, 1.5);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe8c8, 1.6);
-  sun.position.set(80, 140, 60);
-  scene.add(sun);
-
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(2400, 2400),
-    new THREE.MeshLambertMaterial({ color: 0x141a28 })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
-
-  const palette = [0x39435c, 0x4a5268, 0x2f3648, 0x5a4a44, 0x3d4c5e, 0x4f5d72];
-  const baseTex = getWindowTexture();
-
-  const geo = new THREE.BoxGeometry(1, 1, 1);
-  const bodyMat = new THREE.MeshLambertMaterial({
-    map: baseTex,
-    color: 0xffffff,
-  });
-
-  for (let i = 0; i < GRID; i++) {
-    for (let j = 0; j < GRID; j++) {
-      const cx = i * STEP - HALF + STEP / 2;
-      const cz = j * STEP - HALF + STEP / 2;
-
-      // 2x2 lots inside the block, split with a small alley
-      const lots = [
-        [-1, -1], [1, -1], [-1, 1], [1, 1],
-      ];
-      for (const [lx, lz] of lots) {
-        if (rand() < 0.12) continue; // a small open lot / park
-        const w = 11 + rand() * 2.5;
-        const d = 11 + rand() * 2.5;
-        const h = 14 + Math.pow(rand(), 1.6) * 68;
-
-        const x = cx + lx * (BLOCK / 2 - 6.2);
-        const z = cz + lz * (BLOCK / 2 - 6.2);
-
-        const tex = baseTex.clone();
-        tex.needsUpdate = true;
-        tex.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
-
-        const mat = bodyMat.clone();
-        mat.map = tex;
-        mat.color.setHex(palette[Math.floor(rand() * palette.length)]);
-
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.scale.set(w, h, d);
-        mesh.position.set(x, h / 2, z);
-        scene.add(mesh);
-
-        buildings.push({
-          min: new THREE.Vector3(x - w / 2, 0, z - d / 2),
-          max: new THREE.Vector3(x + w / 2, h, z + d / 2),
-        });
-
-        // anchor points: corners of the roof and corners at mid height
-        const ay = h;
-        const my = h * 0.55;
-        for (const sx of [-1, 1]) {
-          for (const sz of [-1, 1]) {
-            anchors.push(new THREE.Vector3(x + sx * w / 2, ay, z + sz * d / 2));
-            anchors.push(new THREE.Vector3(x + sx * w / 2, my, z + sz * d / 2));
-          }
-        }
-        anchors.push(new THREE.Vector3(x, ay, z));
-      }
+    // top anchors: both corners and the roof center
+    anchors.push({ x: b.x1, y: h }, { x: b.x2, y: h }, { x: (b.x1 + b.x2) / 2, y: h });
+    // side anchors every ~14 m, so you can web the wall at any height
+    for (let ay = 10; ay < h - 3; ay += 14) {
+      anchors.push({ x: b.x1, y: ay }, { x: b.x2, y: ay });
     }
+
+    const gap = 8 + rand() * 16;
+    x += w + gap;
+    index++;
   }
 
-  return { buildings, anchors, half: HALF };
+  // skyline silhouette layers for parallax (screens-worth of towers, repeated)
+  const far = [];
+  const r2 = mulberry32(seed + 99);
+  let fx = 0;
+  while (fx < 2600) {
+    const w = 30 + r2() * 60;
+    const h = 60 + r2() * 200;
+    far.push({ x: fx, w, h });
+    fx += w + r2() * 30;
+  }
+
+  return { buildings, anchors, far, width: WIDTH, ground: GROUND };
 }
 
 // ===== player.js =====
-const GRAVITY = 34;
-const RUN_SPEED = 12;
+// 2D player physics: running, jumping, wall climbing and a real pendulum swing.
+// Coordinates in meters, y is up. No DOM here, so it can be tested in Node.
+
+const GRAVITY = 30;
+const RUN_SPEED = 11;
 const JUMP_SPEED = 15;
 const AIR_ACCEL = 18;
-const ROPE_RANGE = 80;
-const CHEST = 1.0;
-const WEB_SHOT_COST = 10;
+const CLIMB_SPEED = 7.5;
+const WALL_JUMP_X = 9;
+const WEB_SHOT_COST = 14;
 const WEB_MAX = 100;
-const WEB_RECHARGE = 28;
+const WEB_RECHARGE = 16;
 
 class Player {
-  constructor(scene) {
-    this.pos = new THREE.Vector3(0, 26, 0);
-    this.vel = new THREE.Vector3();
-    this.radius = 0.45;
-    this.height = 1.8;
-    this.grounded = false;
-    this.ropes = [null, null];
-    this.previewAnchor = null;
-    this.facing = Math.PI;
+  constructor(world, suit) {
+    this.world = world;
+    this.r = 0.4;
+    this.h = 2.0;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1;
+    this.state = 'ground';
+    this.wallDir = 0;
+    this.onGround = true;
+    this.rope = null;
     this.webTank = WEB_MAX;
+    this.suit = suit;
 
-    this.mesh = this.buildMesh();
-    scene.add(this.mesh);
-
-    this.ropeLines = [this.makeRopeLine(scene), this.makeRopeLine(scene)];
-    this.setSuit(SUITS[0]);
-  }
-
-  buildMesh() {
-    const g = new THREE.Group();
-
-    this.matPrimary = new THREE.MeshLambertMaterial();
-    this.matSecondary = new THREE.MeshLambertMaterial();
-    this.matEye = new THREE.MeshLambertMaterial();
-    this.matEyeBorder = new THREE.MeshLambertMaterial();
-    this.matLogo = new THREE.MeshLambertMaterial();
-
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.5, 4, 10), this.matPrimary);
-    torso.position.y = 1.1;
-    g.add(torso);
-
-    const legGeo = new THREE.CapsuleGeometry(0.11, 0.55, 3, 8);
-    for (const sx of [-0.13, 0.13]) {
-      const leg = new THREE.Mesh(legGeo, this.matSecondary);
-      leg.position.set(sx, 0.42, 0);
-      g.add(leg);
-    }
-
-    const armGeo = new THREE.CapsuleGeometry(0.09, 0.5, 3, 8);
-    for (const sx of [-0.34, 0.34]) {
-      const arm = new THREE.Mesh(armGeo, this.matSecondary);
-      arm.position.set(sx, 1.15, 0);
-      g.add(arm);
-      // gloves
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 6), this.matPrimary);
-      hand.position.set(sx, 0.84, 0);
-      g.add(hand);
-      // boots
-      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.32), this.matPrimary);
-      boot.position.set(sx * 0.38, 0.08, -0.03);
-      g.add(boot);
-    }
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), this.matPrimary);
-    head.position.y = 1.6;
-    g.add(head);
-
-    this.eyes = [];
-    this.eyeBorders = [];
-    const eyeGeo = new THREE.SphereGeometry(0.055, 8, 6);
-    for (const sx of [-0.075, 0.075]) {
-      const border = new THREE.Mesh(eyeGeo, this.matEyeBorder);
-      border.position.set(sx, 1.62, -0.155);
-      g.add(border);
-      this.eyeBorders.push(border);
-
-      const eye = new THREE.Mesh(eyeGeo, this.matEye);
-      eye.position.set(sx, 1.62, -0.172);
-      g.add(eye);
-      this.eyes.push(eye);
-    }
-
-    // spider emblem on the chest
-    const logo = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.02), this.matLogo);
-    logo.add(body);
-    for (const sy of [-0.05, 0, 0.05]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.015, 0.02), this.matLogo);
-      leg.position.y = sy;
-      logo.add(leg);
-    }
-    logo.position.set(0, 1.16, -0.262);
-    g.add(logo);
-
-    return g;
-  }
-
-  makeRopeLine(scene) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
-    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xf2f6ff }));
-    line.frustumCulled = false;
-    line.visible = false;
-    scene.add(line);
-    return line;
+    // spawn on the roof of the first building
+    const b = world.buildings[0];
+    this.x = (b.x1 + b.x2) / 2;
+    this.y = b.h;
   }
 
   setSuit(suit) {
     this.suit = suit;
-    this.matPrimary.color.setHex(suit.primary);
-    this.matSecondary.color.setHex(suit.secondary);
-    this.matEye.color.setHex(suit.eye);
-    this.matEyeBorder.color.setHex(suit.eyeBorder);
-    this.matLogo.color.setHex(suit.logo);
-
-    const s = suit.eyeScale;
-    for (const eye of this.eyes) eye.scale.set(1.3 * s, 0.8 * s, 0.42);
-    for (const b of this.eyeBorders) b.scale.set(1.36 * s, 0.9 * s, 0.34);
-
-    const ropeColor = suit.webType === 'organic' ? 0xffffff : 0xd6e0f2;
-    for (const l of this.ropeLines) l.material.color.setHex(ropeColor);
-
     this.webTank = WEB_MAX;
   }
 
-  chestPoint() {
-    return new THREE.Vector3(this.pos.x, this.pos.y + CHEST, this.pos.z);
-  }
-
-  pickAnchor(anchors, chest, lookDir, range) {
-    const maxRange = range || ROPE_RANGE;
+  pickAnchor() {
+    const dir = Math.abs(this.vx) > 2 ? Math.sign(this.vx) : this.facing;
+    const chestY = this.y + 1.3;
+    const range = this.suit.webRange;
     let best = null;
     let bestScore = -Infinity;
-    const to = new THREE.Vector3();
-    for (const a of anchors) {
-      to.set(a.x - chest.x, a.y - chest.y, a.z - chest.z);
-      const d = to.length();
-      if (d < 10 || d > maxRange) continue;
-      if (a.y < chest.y + 2) continue;
-      to.divideScalar(d);
-      const dot = to.dot(lookDir);
-      if (dot < 0.45) continue;
-      const score = dot * 3 - Math.abs(d - 28) / 60;
+    for (const a of this.world.anchors) {
+      const dx = a.x - this.x;
+      const dy = a.y - chestY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 7 || dist > range) continue;
+      if (dy < 3) continue;
+      if (dx * dir < 3) continue;
+      const angle = Math.atan2(Math.abs(dx), dy); // 0 straight up, pi/2 sideways
+      const angleScore = 1 - Math.abs(angle - 0.85) / 0.85;
+      const distScore = 1 - Math.abs(dist - 26) / 40;
+      const score = angleScore * 2 + distScore + dy / dist;
       if (score > bestScore) {
         bestScore = score;
         best = a;
@@ -511,188 +338,535 @@ class Player {
     return best;
   }
 
-  updateRope(index, pressed, lookDir, anchors) {
-    const chest = this.chestPoint();
-    if (pressed) {
-      if (!this.ropes[index]) {
-        const shooter = this.suit.webType === 'shooter';
-        if (shooter && this.webTank < WEB_SHOT_COST) return;
-        const a = this.pickAnchor(anchors, chest, lookDir, this.suit.webRange);
-        if (a) {
-          if (shooter) this.webTank -= WEB_SHOT_COST;
-          this.ropes[index] = { anchor: a.clone(), length: chest.distanceTo(a) };
+  update(dt, input) {
+    const wantDir = input.move;
+    const jumpPress = input.jump;
+    input.jump = false;
+
+    if (wantDir > 0.2) this.facing = 1;
+    else if (wantDir < -0.2) this.facing = -1;
+
+    // ---- rope attach / release
+    if (this.rope) {
+      if (!input.web) {
+        this.rope = null;
+        if (this.vy > -2) {
+          const dir = this.vx !== 0 ? Math.sign(this.vx) : this.facing;
+          this.vx += dir * 2.5;
+          this.vy += 2.5;
         }
       }
-    } else if (this.ropes[index]) {
-      this.ropes[index] = null;
-      // release boost: keep the momentum and push a bit if rising or at the bottom of the arc
-      if (this.vel.y > -1) {
-        const dir = new THREE.Vector3(this.vel.x, 0, this.vel.z);
-        if (dir.lengthSq() < 1) dir.set(lookDir.x, 0, lookDir.z);
-        dir.normalize();
-        this.vel.addScaledVector(dir, 2.5);
-        this.vel.y += 1.5;
+    } else if (input.web) {
+      const shooter = this.suit.webType === 'shooter';
+      if (!shooter || this.webTank >= WEB_SHOT_COST) {
+        const a = this.pickAnchor();
+        if (a) {
+          if (shooter) this.webTank -= WEB_SHOT_COST;
+          const chestY = this.y + 1.3;
+          this.rope = { x: a.x, y: a.y, len: Math.hypot(a.x - this.x, a.y - chestY) };
+        }
       }
     }
-  }
 
-  applyRope(rope) {
-    const chest = this.chestPoint();
-    const d = chest.clone().sub(rope.anchor);
-    const dist = d.length();
-    if (dist > rope.length) {
-      const n = d.divideScalar(dist);
-      const excess = dist - rope.length;
-      this.pos.addScaledVector(n, -excess);
-      const radial = this.vel.dot(n);
-      if (radial > 0) this.vel.addScaledVector(n, -radial);
-    }
-  }
+    const onGround = this.onGround;
+    const onWall = this.wallDir !== 0 && !this.rope;
 
-  resolveBox(b) {
-    const r = this.radius;
-    const bmin = b.min;
-    const bmax = b.max;
-    if (this.pos.x + r <= bmin.x || this.pos.x - r >= bmax.x) return;
-    if (this.pos.z + r <= bmin.z || this.pos.z - r >= bmax.z) return;
-    const foot = this.pos.y;
-    const head = this.pos.y + this.height;
-    if (head <= bmin.y || foot >= bmax.y) return;
-
-    const pxLeft = (this.pos.x + r) - bmin.x;
-    const pxRight = bmax.x - (this.pos.x - r);
-    const pzBack = (this.pos.z + r) - bmin.z;
-    const pzFront = bmax.z - (this.pos.z - r);
-    const pTop = bmax.y - foot;
-    const ox = Math.min(pxLeft, pxRight);
-    const oz = Math.min(pzBack, pzFront);
-
-    // landing on top of a roof
-    if (pTop <= 1.0 && this.vel.y <= 0) {
-      this.pos.y = bmax.y;
-      this.vel.y = 0;
-      this.grounded = true;
-      return;
-    }
-
-    if (ox <= oz) {
-      this.pos.x = pxLeft < pxRight ? bmin.x - r : bmax.x + r;
-      this.vel.x = 0;
-    } else {
-      this.pos.z = pzBack < pzFront ? bmin.z - r : bmax.z + r;
-      this.vel.z = 0;
-    }
-  }
-
-  update(dt, input, lookDir, forward, anchors, buildings) {
-    const onGround = this.grounded;
-
-    const right = new THREE.Vector3(-forward.z, 0, forward.x);
-    const wish = new THREE.Vector3()
-      .addScaledVector(forward, input.forward)
-      .addScaledVector(right, input.right);
-    if (wish.lengthSq() > 1) wish.normalize();
-
-    // ropes
-    this.updateRope(0, input.web, lookDir, anchors);
-    this.updateRope(1, input.web2, lookDir, anchors);
-
-    // crosshair preview
-    const chest = this.chestPoint();
-    const hasRope = !!(this.ropes[0] || this.ropes[1]);
-    this.previewAnchor = hasRope ? null : this.pickAnchor(anchors, chest, lookDir, this.suit.webRange);
-
-    // web tank refill
-    if (this.suit.webType === 'shooter' && onGround && !hasRope) {
-      this.webTank = Math.min(WEB_MAX, this.webTank + WEB_RECHARGE * dt);
-    }
-
-    // gravity
-    if (!onGround) this.vel.y -= GRAVITY * dt;
-
-    if (onGround) {
-      const k = 1 - Math.exp(-14 * dt);
-      this.vel.x += (wish.x * RUN_SPEED - this.vel.x) * k;
-      this.vel.z += (wish.z * RUN_SPEED - this.vel.z) * k;
-      if (input.jump) {
-        this.vel.y = JUMP_SPEED;
-        this.grounded = false;
-        input.jump = false;
+    if (this.rope) {
+      this.state = 'swing';
+      this.vy -= GRAVITY * dt;
+      this.vx += wantDir * AIR_ACCEL * 0.5 * dt;
+    } else if (onWall && (wantDir * this.wallDir > 0.2 || Math.abs(input.vert) > 0.2)) {
+      this.state = 'climb';
+      this.vx = 0;
+      this.vy = input.vert * CLIMB_SPEED;
+      if (jumpPress) {
+        this.vy = JUMP_SPEED;
+        this.vx = -this.wallDir * WALL_JUMP_X;
+        this.wallDir = 0;
+        this.state = 'air';
       }
+    } else if (onGround && !jumpPress) {
+      this.state = 'ground';
+      this.vx += (wantDir * RUN_SPEED - this.vx) * Math.min(1, 14 * dt);
+      if (this.vy < 0) this.vy = 0;
     } else {
-      this.vel.addScaledVector(wish, AIR_ACCEL * dt);
-      this.vel.multiplyScalar(Math.exp(-0.03 * dt));
+      this.state = 'air';
+      if (onGround && jumpPress) this.vy = JUMP_SPEED;
+      this.vy -= GRAVITY * dt;
+      this.vx += wantDir * AIR_ACCEL * dt;
+      const maxVx = 28;
+      if (Math.abs(this.vx) > maxVx) this.vx = Math.sign(this.vx) * maxVx;
     }
 
     // integrate
-    this.pos.addScaledVector(this.vel, dt);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
 
-    // rope constraints
-    for (const rope of this.ropes) {
-      if (rope) this.applyRope(rope);
-    }
-
-    // collisions
-    this.grounded = false;
-    for (const b of buildings) this.resolveBox(b);
-    if (this.pos.y < 0) {
-      this.pos.y = 0;
-      if (this.vel.y < 0) this.vel.y = 0;
-      this.grounded = true;
-    }
-
-    // facing
-    const hv = Math.hypot(this.vel.x, this.vel.z);
-    let wantYaw = this.facing;
-    if (hv > 1.5) {
-      wantYaw = Math.atan2(-this.vel.x, -this.vel.z);
-    } else {
-      wantYaw = Math.atan2(-forward.x, -forward.z);
-    }
-    let diff = wantYaw - this.facing;
-    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    this.facing += diff * (1 - Math.exp(-10 * dt));
-
-    this.mesh.position.copy(this.pos);
-    this.mesh.rotation.y = this.facing;
-
-    // rope visuals
-    for (let i = 0; i < 2; i++) {
-      const rope = this.ropes[i];
-      const line = this.ropeLines[i];
-      if (!rope) {
-        line.visible = false;
-        continue;
+    // pendulum constraint: rigid rope
+    if (this.rope) {
+      const chestY = this.y + 1.3;
+      const dx = this.x - this.rope.x;
+      const dy = chestY - this.rope.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > this.rope.len) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const excess = dist - this.rope.len;
+        this.x -= nx * excess;
+        this.y -= ny * excess;
+        const radial = this.vx * nx + this.vy * ny;
+        if (radial > 0) {
+          this.vx -= nx * radial;
+          this.vy -= ny * radial;
+        }
       }
-      const cp = this.chestPoint();
-      const arr = line.geometry.attributes.position.array;
-      arr[0] = cp.x; arr[1] = cp.y; arr[2] = cp.z;
-      arr[3] = rope.anchor.x; arr[4] = rope.anchor.y; arr[5] = rope.anchor.z;
-      line.geometry.attributes.position.needsUpdate = true;
-      line.visible = true;
+    }
+
+    // collisions with buildings
+    let grounded = false;
+    let wall = 0;
+    const near = 0.09;
+    const r = this.r;
+    for (const b of this.world.buildings) {
+      if (this.y >= b.h || this.y + this.h <= 0) continue;
+      if (this.x + r <= b.x1 - near || this.x - r >= b.x2 + near) continue;
+
+      if (this.x + r > b.x1 && this.x - r < b.x2) {
+        const left = this.x + r - b.x1;
+        const right = b.x2 - (this.x - r);
+        const top = b.h - this.y;
+        if (top <= 0.55 && this.vy <= 0.01) {
+          this.y = b.h;
+          this.vy = 0;
+          grounded = true;
+        } else if (left < right) {
+          this.x = b.x1 - r;
+          if (this.vx > 0) this.vx = 0;
+          wall = 1;
+          if (this.rope) this.rope = null;
+        } else {
+          this.x = b.x2 + r;
+          if (this.vx < 0) this.vx = 0;
+          wall = -1;
+          if (this.rope) this.rope = null;
+        }
+      } else if (Math.abs(this.x + r - b.x1) < near) {
+        wall = wall || 1;
+      } else if (Math.abs(this.x - r - b.x2) < near) {
+        wall = wall || -1;
+      }
+    }
+
+    // ground and world limits
+    if (this.y < 0) {
+      this.y = 0;
+      if (this.vy < 0) this.vy = 0;
+      grounded = true;
+      wall = 0;
+    }
+    if (this.x < this.r) {
+      this.x = this.r;
+      if (this.vx < 0) this.vx = 0;
+    }
+    if (this.x > this.world.width - this.r) {
+      this.x = this.world.width - this.r;
+      if (this.vx > 0) this.vx = 0;
+    }
+
+    this.onGround = grounded;
+    this.wallDir = wall;
+    if (grounded && !this.rope) this.state = 'ground';
+
+    // web tank refill: on ground or clinging to a wall
+    if (this.suit.webType === 'shooter' && !this.rope && (grounded || wall !== 0)) {
+      this.webTank = Math.min(WEB_MAX, this.webTank + WEB_RECHARGE * dt);
     }
   }
 }
 
+// ===== render.js =====
+// Canvas 2D renderer: night city, buildings with lit windows, articulated hero.
+
+function hash3(a, b, c) {
+  let h = (Math.imul(a, 374761393) + Math.imul(b + 11, 668265263) + Math.imul(c + 7, 2147483647)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function clamp(v, a, b) {
+  return v < a ? a : v > b ? b : v;
+}
+
+function hexColor(n) {
+  return '#' + n.toString(16).padStart(6, '0');
+}
+
+function poseFor(p, t) {
+  if (p.rope) {
+    const sh = p.y + 1.38;
+    const dx = p.rope.x - p.x;
+    const dy = p.rope.y - sh;
+    const reach = Math.atan2(dx, -dy);
+    return {
+      lean: clamp(p.vx * 0.022, -0.5, 0.5),
+      armR: [reach, 0.06],
+      armL: [-0.55, 0.75],
+      legL: [-0.3, -0.25],
+      legR: [0.2, -0.12],
+    };
+  }
+  if (p.state === 'climb') {
+    const a = Math.sin(t * 9);
+    const b = Math.cos(t * 9);
+    return {
+      lean: 0.06,
+      armR: [2.65 + 0.25 * a, 0.2],
+      armL: [2.45 - 0.25 * a, 0.2],
+      legL: [0.45 + 0.3 * b, -1.0],
+      legR: [0.55 - 0.3 * b, -1.0],
+    };
+  }
+  if (p.state === 'ground' && Math.abs(p.vx) > 1) {
+    const a = Math.sin(t * 12);
+    return {
+      lean: 0.14,
+      armR: [-0.85 * a, 0.95],
+      armL: [0.85 * a, 0.95],
+      legR: [0.75 * a, -0.55],
+      legL: [-0.75 * a, -0.55],
+    };
+  }
+  if (p.state === 'air') {
+    const up = p.vy > 2;
+    return {
+      lean: 0.08,
+      armR: [up ? 2.3 : 1.4, 0.4],
+      armL: [-0.9, 0.5],
+      legL: [-0.35, -0.45],
+      legR: [0.5, -0.8],
+    };
+  }
+  const br = Math.sin(t * 1.8) * 0.03;
+  return {
+    lean: 0,
+    armR: [0.14 + br, 0.16],
+    armL: [-0.14 - br, 0.16],
+    legR: [0.07, -0.03],
+    legL: [-0.07, -0.03],
+  };
+}
+
+class Renderer {
+  constructor(canvas, world) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.world = world;
+    this.W = 1;
+    this.H = 1;
+    this.dpr = 1;
+    this.time = 0;
+    this.stars = [];
+    let seed = 12345;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 90; i++) {
+      this.stars.push({ x: rnd(), y: rnd() * 0.62, r: 0.6 + rnd() * 1.4, p: rnd() * 6.28 });
+    }
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    this.canvas.width = Math.floor(W * dpr);
+    this.canvas.height = Math.floor(H * dpr);
+    this.canvas.style.width = W + 'px';
+    this.canvas.style.height = H + 'px';
+    this.W = W;
+    this.H = H;
+    this.dpr = dpr;
+  }
+
+  // pixels per meter
+  scale() {
+    return Math.min(this.W / 36, this.H / 20);
+  }
+
+  drawSkyline(ctx, cam, s, sy, parallax, color, scaleH) {
+    const far = this.world.far;
+    const span = 2600;
+    const offset = cam.x * parallax;
+    ctx.fillStyle = color;
+    const start = Math.floor(offset / span) - 1;
+    const yb = sy(0) + 2;
+    for (let k = start; k < start + 3; k++) {
+      for (const t of far) {
+        const wx = t.x + k * span;
+        const x = (wx - offset) * s + this.W / 2;
+        const w = t.w * s;
+        const h = t.h * s * scaleH * 0.55;
+        if (x + w < 0 || x > this.W) continue;
+        ctx.fillRect(x, yb - h, w, h);
+      }
+    }
+  }
+
+  drawBuilding(ctx, b, s, sx, sy) {
+    const x1 = sx(b.x1);
+    const x2 = sx(b.x2);
+    if (x2 < -10 || x1 > this.W + 10) return;
+    const yTop = sy(b.h);
+    const yBot = sy(0);
+
+    const pal = ['#1d2542', '#232b4a', '#2a2440', '#1a2836', '#262a3d'];
+    ctx.fillStyle = pal[b.tone % pal.length];
+    ctx.fillRect(x1, yTop, x2 - x1, yBot - yTop);
+
+    // lit edges
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fillRect(x1, yTop, Math.max(2, 0.3 * s), yBot - yTop);
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.fillRect(x2 - Math.max(2, 0.3 * s), yTop, Math.max(2, 0.3 * s), yBot - yTop);
+
+    // roof cap
+    ctx.fillStyle = '#0c1124';
+    ctx.fillRect(x1 - 0.35 * s, yTop - 0.45 * s, x2 - x1 + 0.7 * s, 0.55 * s);
+    if (b.roof) {
+      ctx.fillStyle = '#111831';
+      ctx.fillRect(x1 + (x2 - x1) * 0.32, yTop - 2.3 * s, 1.7 * s, 1.9 * s);
+    }
+
+    // windows
+    const cw = 3.0;
+    const ch = 3.4;
+    const ww = 1.6;
+    const wh = 1.9;
+    const cols = Math.floor((b.x2 - b.x1 - 1.6) / cw);
+    const rows = Math.floor((b.h - 5) / ch);
+    if (cols < 1 || rows < 1) return;
+    const startX = b.x1 + (b.x2 - b.x1 - cols * cw) / 2 + (cw - ww) / 2;
+    const startY = 3.2;
+    const wpx = Math.max(1, ww * s);
+    const hpx = Math.max(1, wh * s);
+    for (let j = 0; j < rows; j++) {
+      const ypx = sy(startY + j * ch + wh);
+      if (ypx > this.H || ypx + hpx < 0) continue;
+      for (let i = 0; i < cols; i++) {
+        const hsh = hash3(b.seed, i, j);
+        if (hsh < 0.42) continue;
+        ctx.fillStyle = hsh > 0.82 ? '#ffd58a' : hsh > 0.68 ? '#8fe6e0' : '#7fa8ff';
+        ctx.fillRect(sx(startX + i * cw), ypx, wpx, hpx);
+      }
+    }
+  }
+
+  drawPlayer(ctx, p, sx, sy, s) {
+    const suit = p.suit;
+    const pose = poseFor(p, this.time);
+
+    ctx.save();
+    ctx.translate(sx(p.x), sy(p.y));
+    ctx.scale(s * (p.facing >= 0 ? 1 : -1), s);
+    // lean around the hips
+    ctx.translate(0, -1.0);
+    ctx.rotate(pose.lean);
+    ctx.translate(0, 1.0);
+
+    const black = '#08090f';
+    const primary = hexColor(suit.primary);
+    const secondary = hexColor(suit.secondary);
+
+    const limb = (ox, oy, a1, l1, a2, l2, w, color) => {
+      const ex = ox + Math.sin(a1) * l1;
+      const ey = oy + Math.cos(a1) * l1;
+      const hx = ex + Math.sin(a1 + a2) * l2;
+      const hy = ey + Math.cos(a1 + a2) * l2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.strokeStyle = black;
+      ctx.lineWidth = w + 0.15;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.stroke();
+      return [hx, hy];
+    };
+
+    const SH = -1.38; // shoulders
+    const HIP = -0.95; // hips
+
+    // back arm
+    let hand = limb(0, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, secondary);
+    this.drawCircle(ctx, hand[0], hand[1], 0.1, primary, black);
+    // back leg
+    let foot = limb(0, HIP, pose.legL[0], 0.48, pose.legL[1], 0.48, 0.21, secondary);
+    this.drawCircle(ctx, foot[0], foot[1], 0.12, primary, black);
+    // front leg
+    foot = limb(0, HIP, pose.legR[0], 0.48, pose.legR[1], 0.48, 0.21, secondary);
+    this.drawCircle(ctx, foot[0], foot[1], 0.12, primary, black);
+
+    // torso
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -0.98);
+    ctx.lineTo(0, -1.42);
+    ctx.strokeStyle = black;
+    ctx.lineWidth = 0.46 + 0.15;
+    ctx.stroke();
+    ctx.strokeStyle = primary;
+    ctx.lineWidth = 0.46;
+    ctx.stroke();
+
+    // spider emblem
+    ctx.strokeStyle = hexColor(suit.logo);
+    ctx.lineWidth = 0.045;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.13);
+    ctx.lineTo(0, -1.3);
+    for (const ey of [-1.15, -1.21, -1.27]) {
+      ctx.moveTo(-0.11, ey);
+      ctx.lineTo(0.11, ey);
+    }
+    ctx.stroke();
+
+    // front arm
+    hand = limb(0, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, secondary);
+    this.drawCircle(ctx, hand[0], hand[1], 0.1, primary, black);
+
+    // head
+    this.drawCircle(ctx, 0, -1.66, 0.2, primary, black);
+
+    // eyes: two white lens shapes, scaled by suit
+    const es = suit.eyeScale;
+    ctx.save();
+    ctx.translate(0, -1.68);
+    ctx.rotate(-0.25);
+    for (const ex of [0.035, 0.105]) {
+      ctx.beginPath();
+      ctx.ellipse(ex, 0, 0.082 * es, 0.062 * es, 0, 0, Math.PI * 2);
+      ctx.fillStyle = hexColor(suit.eyeBorder);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(ex, 0, 0.068 * es, 0.05 * es, 0, 0, Math.PI * 2);
+      ctx.fillStyle = hexColor(suit.eye);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  drawCircle(ctx, x, y, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.arc(x, y, r + 0.075, 0, Math.PI * 2);
+    ctx.fillStyle = stroke;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  draw(player, cam, dt) {
+    this.time += dt;
+    const ctx = this.ctx;
+    const W = this.W;
+    const H = this.H;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    const s = this.scale();
+    const sx = (wx) => (wx - cam.x) * s + W / 2;
+    const sy = (wy) => H / 2 - (wy - cam.y) * s;
+
+    // sky gradient
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#080c20');
+    g.addColorStop(0.45, '#1a1642');
+    g.addColorStop(0.78, '#43204e');
+    g.addColorStop(1, '#7c3352');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // stars
+    for (const st of this.stars) {
+      const alpha = 0.3 + 0.7 * Math.abs(Math.sin(this.time * 0.8 + st.p));
+      const x = (((st.x * W - cam.x * 0.02 * s) % W) + W) % W;
+      ctx.globalAlpha = alpha * 0.8;
+      ctx.fillStyle = '#dfe6ff';
+      ctx.fillRect(x, st.y * H, st.r, st.r);
+    }
+    ctx.globalAlpha = 1;
+
+    // moon
+    const mx = W * 0.8;
+    const my = H * 0.16;
+    const mr = Math.min(W, H) * 0.055;
+    const halo = ctx.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 4);
+    halo.addColorStop(0, 'rgba(255,230,190,0.28)');
+    halo.addColorStop(1, 'rgba(255,230,190,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe9c4';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // far skyline, two parallax layers
+    this.drawSkyline(ctx, cam, s, sy, 0.18, '#0f1430', 1.0);
+    this.drawSkyline(ctx, cam, s, sy, 0.34, '#141a3c', 1.25);
+
+    // buildings
+    for (const b of this.world.buildings) this.drawBuilding(ctx, b, s, sx, sy);
+
+    // ground
+    ctx.fillStyle = '#0a0e1c';
+    ctx.fillRect(0, sy(0), W, Math.max(0, H - sy(0)));
+    ctx.fillStyle = '#26304f';
+    ctx.fillRect(0, sy(0), W, Math.max(2, 0.25 * s));
+
+    // rope
+    if (player.rope) {
+      ctx.strokeStyle = 'rgba(240,246,255,0.95)';
+      ctx.lineWidth = Math.max(1.5, 0.09 * s);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx(player.x), sy(player.y + 1.35));
+      ctx.lineTo(sx(player.rope.x), sy(player.rope.y));
+      ctx.stroke();
+    }
+
+    this.drawPlayer(ctx, player, sx, sy, s);
+  }
+}
+
 // ===== input.js =====
+// Input: keyboard, mouse and touch for the 2D game.
+
 function createInput(canvas) {
   const keys = new Set();
-  const look = { x: 0, y: 0 };
 
   const state = {
-    forward: 0,
-    right: 0,
+    move: 0, // -1 .. 1 horizontal
+    vert: 0, // -1 .. 1, +1 is up
     jump: false,
     web: false,
-    web2: false,
     suitNext: false,
     isTouch: false,
-    stickActive: false,
   };
 
   let mouseWeb = false;
-  let mouseWeb2 = false;
   let touchWeb = false;
+  let stickX = 0;
+  let stickY = 0;
+  let stickActive = false;
 
   state.isTouch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
@@ -709,21 +883,12 @@ function createInput(canvas) {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
 
-  // ---------- mouse ----------
-  window.addEventListener('mousemove', (e) => {
-    if (document.pointerLockElement === canvas) {
-      look.x += e.movementX;
-      look.y += e.movementY;
-    }
-  });
+  // ---------- mouse: hold left button to swing ----------
   canvas.addEventListener('mousedown', (e) => {
-    if (document.pointerLockElement !== canvas) return;
     if (e.button === 0) mouseWeb = true;
-    if (e.button === 2) mouseWeb2 = true;
   });
   window.addEventListener('mouseup', (e) => {
     if (e.button === 0) mouseWeb = false;
-    if (e.button === 2) mouseWeb2 = false;
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -731,27 +896,26 @@ function createInput(canvas) {
   function setupTouch() {
     const stickBase = document.getElementById('stickBase');
     const knob = document.getElementById('stickKnob');
-    const lookZone = document.getElementById('lookZone');
     const btnWeb = document.getElementById('btnWeb');
     const btnJump = document.getElementById('btnJump');
     const btnSuit = document.getElementById('btnSuit');
 
     let stickId = null;
-    let stickOX = 0;
-    let stickOY = 0;
+    let ox = 0;
+    let oy = 0;
 
     stickBase.addEventListener('pointerdown', (e) => {
       stickId = e.pointerId;
-      stickOX = e.clientX;
-      stickOY = e.clientY;
-      state.stickActive = true;
+      ox = e.clientX;
+      oy = e.clientY;
+      stickActive = true;
       stickBase.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
     stickBase.addEventListener('pointermove', (e) => {
       if (e.pointerId !== stickId) return;
-      let dx = e.clientX - stickOX;
-      let dy = e.clientY - stickOY;
+      let dx = e.clientX - ox;
+      let dy = e.clientY - oy;
       const max = 48;
       const len = Math.hypot(dx, dy);
       if (len > max) {
@@ -759,44 +923,20 @@ function createInput(canvas) {
         dy *= max / len;
       }
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
-      state.right = dx / max;
-      state.forward = -dy / max;
+      stickX = dx / max;
+      stickY = -dy / max;
       e.preventDefault();
     });
     const endStick = (e) => {
       if (e.pointerId !== stickId) return;
       stickId = null;
-      state.stickActive = false;
-      state.forward = 0;
-      state.right = 0;
+      stickActive = false;
+      stickX = 0;
+      stickY = 0;
       knob.style.transform = 'translate(0px, 0px)';
     };
     stickBase.addEventListener('pointerup', endStick);
     stickBase.addEventListener('pointercancel', endStick);
-
-    let lookId = null;
-    let lookPX = 0;
-    let lookPY = 0;
-    lookZone.addEventListener('pointerdown', (e) => {
-      lookId = e.pointerId;
-      lookPX = e.clientX;
-      lookPY = e.clientY;
-      lookZone.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    lookZone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== lookId) return;
-      look.x += (e.clientX - lookPX) * 1.6;
-      look.y += (e.clientY - lookPY) * 1.6;
-      lookPX = e.clientX;
-      lookPY = e.clientY;
-      e.preventDefault();
-    });
-    const endLook = (e) => {
-      if (e.pointerId === lookId) lookId = null;
-    };
-    lookZone.addEventListener('pointerup', endLook);
-    lookZone.addEventListener('pointercancel', endLook);
 
     btnWeb.addEventListener('pointerdown', (e) => {
       touchWeb = true;
@@ -821,75 +961,74 @@ function createInput(canvas) {
   if (state.isTouch) setupTouch();
 
   function refresh() {
-    if (!state.stickActive) {
-      state.forward = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
-      state.right = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+    if (stickActive) {
+      state.move = stickX;
+      state.vert = stickY;
+    } else {
+      const right = keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0;
+      const left = keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0;
+      state.move = right - left;
+      const up = keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0;
+      const down = keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0;
+      state.vert = up - down;
     }
-    state.web = mouseWeb || touchWeb || keys.has('ShiftLeft');
-    state.web2 = mouseWeb2 || keys.has('KeyE');
+    state.web = mouseWeb || touchWeb || keys.has('ShiftLeft') || keys.has('KeyJ');
   }
 
-  function consumeLook() {
-    const out = { x: look.x, y: look.y };
-    look.x = 0;
-    look.y = 0;
-    return out;
-  }
-
-  return { state, refresh, consumeLook };
+  return { state, refresh };
 }
 
 // ===== main.js =====
-const canvas = document.createElement('canvas');
-document.body.prepend(canvas);
-
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-renderer.setSize(window.innerWidth, window.innerHeight);
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 900);
-
-const city = buildCity(scene);
-const player = new Player(scene);
-const rig = new CameraRig(camera);
+const canvas = document.getElementById('game');
+const world = buildWorld();
+const renderer = new Renderer(canvas, world);
 const input = createInput(canvas);
+
+let suitIndex = 0;
+const player = new Player(world, SUITS[0]);
+
+const cam = { x: player.x, y: player.y + 2 };
 
 const startEl = document.getElementById('start');
 const hudEl = document.getElementById('hud');
 const touchEl = document.getElementById('touch');
 const startBtn = document.getElementById('startBtn');
-const crosshair = document.getElementById('crosshair');
-const hSpeed = document.getElementById('hSpeed');
-const hHeight = document.getElementById('hHeight');
-const hSuit = document.getElementById('hSuit');
-const hWeb = document.getElementById('hWeb');
-let suitIndex = 0;
+const nameEl = document.getElementById('suitName');
+const sagaEl = document.getElementById('suitSaga');
+const webFill = document.getElementById('webFill');
+const webLabel = document.getElementById('webLabel');
+const speedEl = document.getElementById('hSpeed');
+const heightEl = document.getElementById('hHeight');
 
 let running = false;
+
+renderer.resize();
+window.addEventListener('resize', () => renderer.resize());
 
 startBtn.addEventListener('click', () => {
   startEl.classList.add('hidden');
   hudEl.classList.remove('hidden');
-  if (input.state.isTouch) {
-    touchEl.classList.remove('hidden');
-  } else {
-    canvas.requestPointerLock?.();
-  }
+  if (input.state.isTouch) touchEl.classList.remove('hidden');
   running = true;
 });
 
-canvas.addEventListener('click', () => {
-  if (running && !input.state.isTouch && document.pointerLockElement !== canvas) {
-    canvas.requestPointerLock?.();
-  }
-});
+function updateHud() {
+  const s = player.suit;
+  nameEl.textContent = s.name;
+  sagaEl.textContent = s.saga;
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  if (s.webType === 'organic') {
+    webFill.style.width = '100%';
+    webFill.classList.add('organic');
+    webLabel.textContent = 'ORGANIC';
+  } else {
+    webFill.style.width = Math.round(player.webTank) + '%';
+    webFill.classList.remove('organic');
+    webLabel.textContent = Math.round(player.webTank) + '%';
+  }
+  speedEl.textContent = Math.hypot(player.vx, player.vy).toFixed(0);
+  heightEl.textContent = Math.max(0, player.y).toFixed(0);
+}
 
 let last = performance.now();
 
@@ -898,8 +1037,6 @@ function frame(now) {
   const dt = Math.min(0.033, (now - last) / 1000);
   last = now;
 
-  const look = input.consumeLook();
-  rig.applyLook(look.x, look.y);
   input.refresh();
 
   if (running) {
@@ -908,18 +1045,27 @@ function frame(now) {
       suitIndex = (suitIndex + 1) % SUITS.length;
       player.setSuit(SUITS[suitIndex]);
     }
-    player.update(dt, input.state, rig.getLookDir(), rig.getForward(), city.anchors, city.buildings);
-  }
-  rig.update(dt, player.pos);
-  renderer.render(scene, camera);
+    player.update(dt, input.state);
 
-  if (running) {
-    hSpeed.textContent = player.vel.length().toFixed(1);
-    hHeight.textContent = Math.max(0, player.pos.y).toFixed(0);
-    hSuit.textContent = `${player.suit.name} - ${player.suit.saga}`;
-    hWeb.textContent = player.suit.webType === 'organic' ? 'ORGANIC' : `${Math.round(player.webTank)}%`;
-    crosshair.classList.toggle('ready', !!player.previewAnchor);
+    // camera follows with a little look ahead
+    const s = renderer.scale();
+    const viewW = renderer.W / s;
+    const viewH = renderer.H / s;
+    let tx = player.x + player.vx * 0.28;
+    let ty = player.y + 3 + Math.max(-3, Math.min(6, player.vy * 0.18));
+    const minX = Math.min(viewW / 2, world.width / 2);
+    const maxX = Math.max(world.width - viewW / 2, world.width / 2);
+    tx = Math.max(minX, Math.min(maxX, tx));
+    const minY = Math.max(0, viewH / 2 - 6);
+    const maxY = Math.max(minY, 95);
+    ty = Math.max(minY, Math.min(maxY, ty));
+    const k = 1 - Math.exp(-6 * dt);
+    cam.x += (tx - cam.x) * k;
+    cam.y += (ty - cam.y) * k;
   }
+
+  renderer.draw(player, cam, dt);
+  if (running) updateHud();
 }
 
 requestAnimationFrame(frame);
