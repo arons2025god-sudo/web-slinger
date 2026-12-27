@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Web Slinger</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0f1e; touch-action: none; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #stats { position: absolute; top: 14px; left: 14px; background: rgba(8, 12, 24, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.5; letter-spacing: 0.04em; }
+  #stats b { color: #ff4453; font-weight: 700; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: rgba(255, 255, 255, 0.85); }
+  #crosshair::before { left: 12px; top: 0; width: 2px; height: 26px; }
+  #crosshair::after { top: 12px; left: 0; height: 2px; width: 26px; }
+  #crosshair.ready::before, #crosshair.ready::after { background: #3bec97; }
+  #hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.08em; opacity: 0.6; white-space: nowrap; }
+
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1b2747, #060912 70%); text-align: center; padding: 24px; }
+  #start h1 { font-size: 42px; letter-spacing: 0.16em; font-weight: 800; }
+  #start h1 span { color: #ff4453; }
+  #start p { font-size: 14px; opacity: 0.75; max-width: 420px; line-height: 1.6; }
+  #start button { margin-top: 10px; font: inherit; font-weight: 700; letter-spacing: 0.12em; padding: 14px 34px; border-radius: 999px; border: 0; background: #ff4453; color: #fff; cursor: pointer; }
+  #start button:active { transform: scale(0.97); }
+  .hidden { display: none !important; }
+
+  #touch { position: fixed; inset: 0; pointer-events: none; }
+  #stickBase { position: absolute; left: 26px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); pointer-events: auto; touch-action: none; }
+  #stickKnob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+  #lookZone { position: absolute; left: 36%; right: 0; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+  #btnWeb { position: absolute; right: 26px; bottom: 150px; width: 84px; height: 84px; border-radius: 50%; border: 0; font: inherit; font-weight: 800; letter-spacing: 0.08em; background: #ff4453; color: #fff; pointer-events: auto; touch-action: none; }
+  #btnJump { position: absolute; right: 118px; bottom: 50px; width: 70px; height: 70px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); font: inherit; font-weight: 700; font-size: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; pointer-events: auto; touch-action: none; }
+  #btnSuit { position: absolute; left: 26px; bottom: 172px; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); font: inherit; font-weight: 700; font-size: 12px; letter-spacing: 0.06em; background: rgba(255, 255, 255, 0.12); color: #fff; pointer-events: auto; touch-action: none; }
+</style>
+</head>
+<body>
+<div id="hud" class="hidden">
+  <div id="stats">SPEED <b id="hSpeed">0</b> m/s<br>HEIGHT <b id="hHeight">0</b> m<br>SUIT <b id="hSuit">Classic Suit</b><br>WEB <b id="hWeb">100</b></div>
+  <div id="crosshair"></div>
+  <div id="hint">Hold WEB to swing, release to fly</div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="lookZone"></div>
+  <div id="stickBase"><div id="stickKnob"></div></div>
+  <button id="btnJump">JUMP</button>
+  <button id="btnWeb">WEB</button>
+  <button id="btnSuit">SUIT</button>
+</div>
+
+<div id="start">
+  <h1>WEB <span>SLINGER</span></h1>
+  <p>Swing through the city. Hold WEB to shoot a line, hold it to swing, release to keep your speed.<br>WASD move, mouse look, Space jump, Shift or right click for a second line, T to change suit.</p>
+  <button id="startBtn">PLAY</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ===== suits.js =====
+// Suits for the prototype. Every suit changes colors, eye shape and web type.
+// webType: "organic" has unlimited web, "shooter" uses a tank that refills on the ground.
+const SUITS = [
+  {
+    id: 'tobey-classic',
+    name: 'Classic Suit',
+    saga: 'Tobey Trilogy',
+    primary: 0xc81e2b,
+    secondary: 0x1c3fa8,
+    accent: 0xffffff,
+    eye: 0xf6f8ff,
+    eyeBorder: 0x000000,
+    eyeScale: 1.0,
+    logo: 0x000000,
+    webType: 'organic',
+    webRange: 85,
+  },
+  {
+    id: 'tobey-black',
+    name: 'Black Suit',
+    saga: 'Tobey Trilogy',
+    primary: 0x16161e,
+    secondary: 0x16161e,
+    accent: 0xf2f2f2,
+    eye: 0xf6f8ff,
+    eyeBorder: 0x000000,
+    eyeScale: 1.08,
+    logo: 0xffffff,
+    webType: 'organic',
+    webRange: 88,
+  },
+  {
+    id: 'amazing-1',
+    name: 'Amazing Suit',
+    saga: 'Amazing Duology',
+    primary: 0xcf2027,
+    secondary: 0x1b3d9e,
+    accent: 0xffffff,
+    eye: 0xffffff,
+    eyeBorder: 0x0b0b0b,
+    eyeScale: 1.38,
+    logo: 0x0b0b0b,
+    webType: 'shooter',
+    webRange: 72,
+  },
+  {
+    id: 'amazing-2',
+    name: 'Amazing 2 Suit',
+    saga: 'Amazing Duology',
+    primary: 0xb81b25,
+    secondary: 0x16307d,
+    accent: 0xffffff,
+    eye: 0xffffff,
+    eyeBorder: 0x0b0b0b,
+    eyeScale: 1.3,
+    logo: 0x0b0b0b,
+    webType: 'shooter',
+    webRange: 72,
+  },
+  {
+    id: 'mcu-homemade',
+    name: 'Homemade Suit',
+    saga: 'Tom MCU',
+    primary: 0xb51f2a,
+    secondary: 0x27356b,
+    accent: 0xdfe4ee,
+    eye: 0xf6f8ff,
+    eyeBorder: 0x0b0b0b,
+    eyeScale: 1.22,
+    logo: 0x0b0b0b,
+    webType: 'shooter',
+    webRange: 70,
+  },
+  {
+    id: 'mcu-stark',
+    name: 'Stark Suit',
+    saga: 'Tom MCU',
+    primary: 0xc7202c,
+    secondary: 0x1a3f9e,
+    accent: 0xffffff,
+    eye: 0xf6f8ff,
+    eyeBorder: 0x0b0b0b,
+    eyeScale: 1.0,
+    logo: 0x0b0b0b,
+    webType: 'shooter',
+    webRange: 75,
+  },
+  {
+    id: 'mcu-iron-spider',
+    name: 'Iron Spider',
+    saga: 'Tom MCU',
+    primary: 0xb31d28,
+    secondary: 0xd8a52c,
+    accent: 0xd8a52c,
+    eye: 0xffd45e,
+    eyeBorder: 0xd8a52c,
+    eyeScale: 1.05,
+    logo: 0xd8a52c,
+    webType: 'shooter',
+    webRange: 78,
+  },
+  {
+    id: 'mcu-integrated',
+    name: 'Integrated Suit',
+    saga: 'Tom MCU',
+    primary: 0xb01d29,
+    secondary: 0x0f1a3a,
+    accent: 0xd8a52c,
+    eye: 0xf6f8ff,
+    eyeBorder: 0xd8a52c,
+    eyeScale: 1.0,
+    logo: 0xd8a52c,
+    webType: 'shooter',
+    webRange: 76,
+  },
+];
+
+// ===== camera.js =====
+class CameraRig {
+  constructor(camera) {
+    this.camera = camera;
+    this.yaw = 0;
+    this.pitch = -0.22;
+    this.dist = 8;
+    this.current = new THREE.Vector3(0, 30, 12);
+    this.target = new THREE.Vector3();
+  }
+
+  applyLook(dx, dy) {
+    this.yaw -= dx * 0.0022;
+    this.pitch -= dy * 0.0022;
+    this.pitch = Math.max(-1.1, Math.min(0.55, this.pitch));
+  }
+
+  // direction the player is looking, full 3D
+  getLookDir() {
+    const cp = Math.cos(this.pitch);
+    return new THREE.Vector3(
+      -Math.sin(this.yaw) * cp,
+      Math.sin(this.pitch),
+      -Math.cos(this.yaw) * cp
+    ).normalize();
+  }
+
+  // direction the player faces on the ground plane
+  getForward() {
+    return new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+  }
+
+  update(dt, playerPos) {
+    this.target.copy(playerPos).add(new THREE.Vector3(0, 1.6, 0));
+    const cp = Math.cos(this.pitch);
+    const sp = Math.sin(this.pitch);
+    const dir = new THREE.Vector3(
+      Math.sin(this.yaw) * cp,
+      -sp,
+      Math.cos(this.yaw) * cp
+    );
+    const want = this.target.clone().addScaledVector(dir, this.dist);
+    if (want.y < 1.2) want.y = 1.2;
+
+    const k = 1 - Math.exp(-14 * dt);
+    this.current.lerp(want, k);
+
+    this.camera.position.copy(this.current);
+    this.camera.lookAt(this.target);
+  }
+}
+
+// ===== city.js =====
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let windowTexture = null;
+function getWindowTexture() {
+  if (windowTexture) return windowTexture;
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#2b3448';
+  g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#8fb4ff';
+  g.fillRect(6, 8, 20, 20);
+  g.fillStyle = '#ffd98a';
+  g.fillRect(38, 8, 20, 20);
+  g.fillStyle = '#8fb4ff';
+  g.fillRect(6, 40, 20, 20);
+  g.fillStyle = '#5d7bb0';
+  g.fillRect(38, 40, 20, 20);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  windowTexture = tex;
+  return tex;
+}
+
+function buildCity(scene) {
+  const rand = mulberry32(20261227);
+  const buildings = [];
+  const anchors = [];
+
+  const BLOCK = 30;     // size of one city block
+  const STREET = 16;    // street width between blocks
+  const STEP = BLOCK + STREET;
+  const GRID = 6;
+  const HALF = (GRID * STEP) / 2;
+
+  scene.background = new THREE.Color(0x0a0f1e);
+  scene.fog = new THREE.Fog(0x0a0f1e, 140, 560);
+
+  const hemi = new THREE.HemisphereLight(0x9fb6ff, 0x1a1a2a, 1.5);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffe8c8, 1.6);
+  sun.position.set(80, 140, 60);
+  scene.add(sun);
+
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(2400, 2400),
+    new THREE.MeshLambertMaterial({ color: 0x141a28 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+
+  const palette = [0x39435c, 0x4a5268, 0x2f3648, 0x5a4a44, 0x3d4c5e, 0x4f5d72];
+  const baseTex = getWindowTexture();
+
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const bodyMat = new THREE.MeshLambertMaterial({
+    map: baseTex,
+    color: 0xffffff,
+  });
+
+  for (let i = 0; i < GRID; i++) {
+    for (let j = 0; j < GRID; j++) {
+      const cx = i * STEP - HALF + STEP / 2;
+      const cz = j * STEP - HALF + STEP / 2;
+
+      // 2x2 lots inside the block, split with a small alley
+      const lots = [
+        [-1, -1], [1, -1], [-1, 1], [1, 1],
+      ];
+      for (const [lx, lz] of lots) {
+        if (rand() < 0.12) continue; // a small open lot / park
+        const w = 11 + rand() * 2.5;
+        const d = 11 + rand() * 2.5;
+        const h = 14 + Math.pow(rand(), 1.6) * 68;
+
+        const x = cx + lx * (BLOCK / 2 - 6.2);
+        const z = cz + lz * (BLOCK / 2 - 6.2);
+
+        const tex = baseTex.clone();
+        tex.needsUpdate = true;
+        tex.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
+
+        const mat = bodyMat.clone();
+        mat.map = tex;
+        mat.color.setHex(palette[Math.floor(rand() * palette.length)]);
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.scale.set(w, h, d);
+        mesh.position.set(x, h / 2, z);
+        scene.add(mesh);
+
+        buildings.push({
+          min: new THREE.Vector3(x - w / 2, 0, z - d / 2),
+          max: new THREE.Vector3(x + w / 2, h, z + d / 2),
+        });
+
+        // anchor points: corners of the roof and corners at mid height
+        const ay = h;
+        const my = h * 0.55;
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            anchors.push(new THREE.Vector3(x + sx * w / 2, ay, z + sz * d / 2));
+            anchors.push(new THREE.Vector3(x + sx * w / 2, my, z + sz * d / 2));
+          }
+        }
+        anchors.push(new THREE.Vector3(x, ay, z));
+      }
+    }
+  }
+
+  return { buildings, anchors, half: HALF };
+}
+
+// ===== player.js =====
+const GRAVITY = 34;
+const RUN_SPEED = 12;
+const JUMP_SPEED = 15;
+const AIR_ACCEL = 18;
+const ROPE_RANGE = 80;
+const CHEST = 1.0;
+const WEB_SHOT_COST = 10;
+const WEB_MAX = 100;
+const WEB_RECHARGE = 28;
+
+class Player {
+  constructor(scene) {
+    this.pos = new THREE.Vector3(0, 26, 0);
+    this.vel = new THREE.Vector3();
+    this.radius = 0.45;
+    this.height = 1.8;
+    this.grounded = false;
+    this.ropes = [null, null];
+    this.previewAnchor = null;
+    this.facing = Math.PI;
+    this.webTank = WEB_MAX;
+
+    this.mesh = this.buildMesh();
+    scene.add(this.mesh);
+
+    this.ropeLines = [this.makeRopeLine(scene), this.makeRopeLine(scene)];
+    this.setSuit(SUITS[0]);
+  }
+
+  buildMesh() {
+    const g = new THREE.Group();
+
+    this.matPrimary = new THREE.MeshLambertMaterial();
+    this.matSecondary = new THREE.MeshLambertMaterial();
+    this.matEye = new THREE.MeshLambertMaterial();
+    this.matEyeBorder = new THREE.MeshLambertMaterial();
+    this.matLogo = new THREE.MeshLambertMaterial();
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.5, 4, 10), this.matPrimary);
+    torso.position.y = 1.1;
+    g.add(torso);
+
+    const legGeo = new THREE.CapsuleGeometry(0.11, 0.55, 3, 8);
+    for (const sx of [-0.13, 0.13]) {
+      const leg = new THREE.Mesh(legGeo, this.matSecondary);
+      leg.position.set(sx, 0.42, 0);
+      g.add(leg);
+    }
+
+    const armGeo = new THREE.CapsuleGeometry(0.09, 0.5, 3, 8);
+    for (const sx of [-0.34, 0.34]) {
+      const arm = new THREE.Mesh(armGeo, this.matSecondary);
+      arm.position.set(sx, 1.15, 0);
+      g.add(arm);
+      // gloves
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 6), this.matPrimary);
+      hand.position.set(sx, 0.84, 0);
+      g.add(hand);
+      // boots
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.32), this.matPrimary);
+      boot.position.set(sx * 0.38, 0.08, -0.03);
+      g.add(boot);
+    }
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), this.matPrimary);
+    head.position.y = 1.6;
+    g.add(head);
+
+    this.eyes = [];
+    this.eyeBorders = [];
+    const eyeGeo = new THREE.SphereGeometry(0.055, 8, 6);
+    for (const sx of [-0.075, 0.075]) {
+      const border = new THREE.Mesh(eyeGeo, this.matEyeBorder);
+      border.position.set(sx, 1.62, -0.155);
+      g.add(border);
+      this.eyeBorders.push(border);
+
+      const eye = new THREE.Mesh(eyeGeo, this.matEye);
+      eye.position.set(sx, 1.62, -0.172);
+      g.add(eye);
+      this.eyes.push(eye);
+    }
+
+    // spider emblem on the chest
+    const logo = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.02), this.matLogo);
+    logo.add(body);
+    for (const sy of [-0.05, 0, 0.05]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.015, 0.02), this.matLogo);
+      leg.position.y = sy;
+      logo.add(leg);
+    }
+    logo.position.set(0, 1.16, -0.262);
+    g.add(logo);
+
+    return g;
+  }
+
+  makeRopeLine(scene) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xf2f6ff }));
+    line.frustumCulled = false;
+    line.visible = false;
+    scene.add(line);
+    return line;
+  }
+
+  setSuit(suit) {
+    this.suit = suit;
+    this.matPrimary.color.setHex(suit.primary);
+    this.matSecondary.color.setHex(suit.secondary);
+    this.matEye.color.setHex(suit.eye);
+    this.matEyeBorder.color.setHex(suit.eyeBorder);
+    this.matLogo.color.setHex(suit.logo);
+
+    const s = suit.eyeScale;
+    for (const eye of this.eyes) eye.scale.set(1.3 * s, 0.8 * s, 0.42);
+    for (const b of this.eyeBorders) b.scale.set(1.36 * s, 0.9 * s, 0.34);
+
+    const ropeColor = suit.webType === 'organic' ? 0xffffff : 0xd6e0f2;
+    for (const l of this.ropeLines) l.material.color.setHex(ropeColor);
+
+    this.webTank = WEB_MAX;
+  }
+
+  chestPoint() {
+    return new THREE.Vector3(this.pos.x, this.pos.y + CHEST, this.pos.z);
+  }
+
+  pickAnchor(anchors, chest, lookDir, range) {
+    const maxRange = range || ROPE_RANGE;
+    let best = null;
+    let bestScore = -Infinity;
+    const to = new THREE.Vector3();
+    for (const a of anchors) {
+      to.set(a.x - chest.x, a.y - chest.y, a.z - chest.z);
+      const d = to.length();
+      if (d < 10 || d > maxRange) continue;
+      if (a.y < chest.y + 2) continue;
+      to.divideScalar(d);
+      const dot = to.dot(lookDir);
+      if (dot < 0.45) continue;
+      const score = dot * 3 - Math.abs(d - 28) / 60;
+      if (score > bestScore) {
+        bestScore = score;
+        best = a;
+      }
+    }
+    return best;
+  }
+
+  updateRope(index, pressed, lookDir, anchors) {
+    const chest = this.chestPoint();
+    if (pressed) {
+      if (!this.ropes[index]) {
+        const shooter = this.suit.webType === 'shooter';
+        if (shooter && this.webTank < WEB_SHOT_COST) return;
+        const a = this.pickAnchor(anchors, chest, lookDir, this.suit.webRange);
+        if (a) {
+          if (shooter) this.webTank -= WEB_SHOT_COST;
+          this.ropes[index] = { anchor: a.clone(), length: chest.distanceTo(a) };
+        }
+      }
+    } else if (this.ropes[index]) {
+      this.ropes[index] = null;
+      // release boost: keep the momentum and push a bit if rising or at the bottom of the arc
+      if (this.vel.y > -1) {
+        const dir = new THREE.Vector3(this.vel.x, 0, this.vel.z);
+        if (dir.lengthSq() < 1) dir.set(lookDir.x, 0, lookDir.z);
+        dir.normalize();
+        this.vel.addScaledVector(dir, 2.5);
+        this.vel.y += 1.5;
+      }
+    }
+  }
+
+  applyRope(rope) {
+    const chest = this.chestPoint();
+    const d = chest.clone().sub(rope.anchor);
+    const dist = d.length();
+    if (dist > rope.length) {
+      const n = d.divideScalar(dist);
+      const excess = dist - rope.length;
+      this.pos.addScaledVector(n, -excess);
+      const radial = this.vel.dot(n);
+      if (radial > 0) this.vel.addScaledVector(n, -radial);
+    }
+  }
+
+  resolveBox(b) {
+    const r = this.radius;
+    const bmin = b.min;
+    const bmax = b.max;
+    if (this.pos.x + r <= bmin.x || this.pos.x - r >= bmax.x) return;
+    if (this.pos.z + r <= bmin.z || this.pos.z - r >= bmax.z) return;
+    const foot = this.pos.y;
+    const head = this.pos.y + this.height;
+    if (head <= bmin.y || foot >= bmax.y) return;
+
+    const pxLeft = (this.pos.x + r) - bmin.x;
+    const pxRight = bmax.x - (this.pos.x - r);
+    const pzBack = (this.pos.z + r) - bmin.z;
+    const pzFront = bmax.z - (this.pos.z - r);
+    const pTop = bmax.y - foot;
+    const ox = Math.min(pxLeft, pxRight);
+    const oz = Math.min(pzBack, pzFront);
+
+    // landing on top of a roof
+    if (pTop <= 1.0 && this.vel.y <= 0) {
+      this.pos.y = bmax.y;
+      this.vel.y = 0;
+      this.grounded = true;
+      return;
+    }
+
+    if (ox <= oz) {
+      this.pos.x = pxLeft < pxRight ? bmin.x - r : bmax.x + r;
+      this.vel.x = 0;
+    } else {
+      this.pos.z = pzBack < pzFront ? bmin.z - r : bmax.z + r;
+      this.vel.z = 0;
+    }
+  }
+
+  update(dt, input, lookDir, forward, anchors, buildings) {
+    const onGround = this.grounded;
+
+    const right = new THREE.Vector3(-forward.z, 0, forward.x);
+    const wish = new THREE.Vector3()
+      .addScaledVector(forward, input.forward)
+      .addScaledVector(right, input.right);
+    if (wish.lengthSq() > 1) wish.normalize();
+
+    // ropes
+    this.updateRope(0, input.web, lookDir, anchors);
+    this.updateRope(1, input.web2, lookDir, anchors);
+
+    // crosshair preview
+    const chest = this.chestPoint();
+    const hasRope = !!(this.ropes[0] || this.ropes[1]);
+    this.previewAnchor = hasRope ? null : this.pickAnchor(anchors, chest, lookDir, this.suit.webRange);
+
+    // web tank refill
+    if (this.suit.webType === 'shooter' && onGround && !hasRope) {
+      this.webTank = Math.min(WEB_MAX, this.webTank + WEB_RECHARGE * dt);
+    }
+
+    // gravity
+    if (!onGround) this.vel.y -= GRAVITY * dt;
+
+    if (onGround) {
+      const k = 1 - Math.exp(-14 * dt);
+      this.vel.x += (wish.x * RUN_SPEED - this.vel.x) * k;
+      this.vel.z += (wish.z * RUN_SPEED - this.vel.z) * k;
+      if (input.jump) {
+        this.vel.y = JUMP_SPEED;
+        this.grounded = false;
+        input.jump = false;
+      }
+    } else {
+      this.vel.addScaledVector(wish, AIR_ACCEL * dt);
+      this.vel.multiplyScalar(Math.exp(-0.03 * dt));
+    }
+
+    // integrate
+    this.pos.addScaledVector(this.vel, dt);
+
+    // rope constraints
+    for (const rope of this.ropes) {
+      if (rope) this.applyRope(rope);
+    }
+
+    // collisions
+    this.grounded = false;
+    for (const b of buildings) this.resolveBox(b);
+    if (this.pos.y < 0) {
+      this.pos.y = 0;
+      if (this.vel.y < 0) this.vel.y = 0;
+      this.grounded = true;
+    }
+
+    // facing
+    const hv = Math.hypot(this.vel.x, this.vel.z);
+    let wantYaw = this.facing;
+    if (hv > 1.5) {
+      wantYaw = Math.atan2(-this.vel.x, -this.vel.z);
+    } else {
+      wantYaw = Math.atan2(-forward.x, -forward.z);
+    }
+    let diff = wantYaw - this.facing;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    this.facing += diff * (1 - Math.exp(-10 * dt));
+
+    this.mesh.position.copy(this.pos);
+    this.mesh.rotation.y = this.facing;
+
+    // rope visuals
+    for (let i = 0; i < 2; i++) {
+      const rope = this.ropes[i];
+      const line = this.ropeLines[i];
+      if (!rope) {
+        line.visible = false;
+        continue;
+      }
+      const cp = this.chestPoint();
+      const arr = line.geometry.attributes.position.array;
+      arr[0] = cp.x; arr[1] = cp.y; arr[2] = cp.z;
+      arr[3] = rope.anchor.x; arr[4] = rope.anchor.y; arr[5] = rope.anchor.z;
+      line.geometry.attributes.position.needsUpdate = true;
+      line.visible = true;
+    }
+  }
+}
+
+// ===== input.js =====
+function createInput(canvas) {
+  const keys = new Set();
+  const look = { x: 0, y: 0 };
+
+  const state = {
+    forward: 0,
+    right: 0,
+    jump: false,
+    web: false,
+    web2: false,
+    suitNext: false,
+    isTouch: false,
+    stickActive: false,
+  };
+
+  let mouseWeb = false;
+  let mouseWeb2 = false;
+  let touchWeb = false;
+
+  state.isTouch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+
+  // ---------- keyboard ----------
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    keys.add(e.code);
+    if (e.code === 'Space') {
+      state.jump = true;
+      e.preventDefault();
+    }
+    if (e.code === 'KeyT') state.suitNext = true;
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
+
+  // ---------- mouse ----------
+  window.addEventListener('mousemove', (e) => {
+    if (document.pointerLockElement === canvas) {
+      look.x += e.movementX;
+      look.y += e.movementY;
+    }
+  });
+  canvas.addEventListener('mousedown', (e) => {
+    if (document.pointerLockElement !== canvas) return;
+    if (e.button === 0) mouseWeb = true;
+    if (e.button === 2) mouseWeb2 = true;
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (e.button === 0) mouseWeb = false;
+    if (e.button === 2) mouseWeb2 = false;
+  });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---------- touch ----------
+  function setupTouch() {
+    const stickBase = document.getElementById('stickBase');
+    const knob = document.getElementById('stickKnob');
+    const lookZone = document.getElementById('lookZone');
+    const btnWeb = document.getElementById('btnWeb');
+    const btnJump = document.getElementById('btnJump');
+    const btnSuit = document.getElementById('btnSuit');
+
+    let stickId = null;
+    let stickOX = 0;
+    let stickOY = 0;
+
+    stickBase.addEventListener('pointerdown', (e) => {
+      stickId = e.pointerId;
+      stickOX = e.clientX;
+      stickOY = e.clientY;
+      state.stickActive = true;
+      stickBase.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    stickBase.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== stickId) return;
+      let dx = e.clientX - stickOX;
+      let dy = e.clientY - stickOY;
+      const max = 48;
+      const len = Math.hypot(dx, dy);
+      if (len > max) {
+        dx *= max / len;
+        dy *= max / len;
+      }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      state.right = dx / max;
+      state.forward = -dy / max;
+      e.preventDefault();
+    });
+    const endStick = (e) => {
+      if (e.pointerId !== stickId) return;
+      stickId = null;
+      state.stickActive = false;
+      state.forward = 0;
+      state.right = 0;
+      knob.style.transform = 'translate(0px, 0px)';
+    };
+    stickBase.addEventListener('pointerup', endStick);
+    stickBase.addEventListener('pointercancel', endStick);
+
+    let lookId = null;
+    let lookPX = 0;
+    let lookPY = 0;
+    lookZone.addEventListener('pointerdown', (e) => {
+      lookId = e.pointerId;
+      lookPX = e.clientX;
+      lookPY = e.clientY;
+      lookZone.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    lookZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lookId) return;
+      look.x += (e.clientX - lookPX) * 1.6;
+      look.y += (e.clientY - lookPY) * 1.6;
+      lookPX = e.clientX;
+      lookPY = e.clientY;
+      e.preventDefault();
+    });
+    const endLook = (e) => {
+      if (e.pointerId === lookId) lookId = null;
+    };
+    lookZone.addEventListener('pointerup', endLook);
+    lookZone.addEventListener('pointercancel', endLook);
+
+    btnWeb.addEventListener('pointerdown', (e) => {
+      touchWeb = true;
+      btnWeb.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    const endWeb = () => { touchWeb = false; };
+    btnWeb.addEventListener('pointerup', endWeb);
+    btnWeb.addEventListener('pointercancel', endWeb);
+
+    btnJump.addEventListener('pointerdown', (e) => {
+      state.jump = true;
+      e.preventDefault();
+    });
+
+    btnSuit.addEventListener('pointerdown', (e) => {
+      state.suitNext = true;
+      e.preventDefault();
+    });
+  }
+
+  if (state.isTouch) setupTouch();
+
+  function refresh() {
+    if (!state.stickActive) {
+      state.forward = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+      state.right = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+    }
+    state.web = mouseWeb || touchWeb || keys.has('ShiftLeft');
+    state.web2 = mouseWeb2 || keys.has('KeyE');
+  }
+
+  function consumeLook() {
+    const out = { x: look.x, y: look.y };
+    look.x = 0;
+    look.y = 0;
+    return out;
+  }
+
+  return { state, refresh, consumeLook };
+}
+
+// ===== main.js =====
+const canvas = document.createElement('canvas');
+document.body.prepend(canvas);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 900);
+
+const city = buildCity(scene);
+const player = new Player(scene);
+const rig = new CameraRig(camera);
+const input = createInput(canvas);
+
+const startEl = document.getElementById('start');
+const hudEl = document.getElementById('hud');
+const touchEl = document.getElementById('touch');
+const startBtn = document.getElementById('startBtn');
+const crosshair = document.getElementById('crosshair');
+const hSpeed = document.getElementById('hSpeed');
+const hHeight = document.getElementById('hHeight');
+const hSuit = document.getElementById('hSuit');
+const hWeb = document.getElementById('hWeb');
+let suitIndex = 0;
+
+let running = false;
+
+startBtn.addEventListener('click', () => {
+  startEl.classList.add('hidden');
+  hudEl.classList.remove('hidden');
+  if (input.state.isTouch) {
+    touchEl.classList.remove('hidden');
+  } else {
+    canvas.requestPointerLock?.();
+  }
+  running = true;
+});
+
+canvas.addEventListener('click', () => {
+  if (running && !input.state.isTouch && document.pointerLockElement !== canvas) {
+    canvas.requestPointerLock?.();
+  }
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let last = performance.now();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+
+  const look = input.consumeLook();
+  rig.applyLook(look.x, look.y);
+  input.refresh();
+
+  if (running) {
+    if (input.state.suitNext) {
+      input.state.suitNext = false;
+      suitIndex = (suitIndex + 1) % SUITS.length;
+      player.setSuit(SUITS[suitIndex]);
+    }
+    player.update(dt, input.state, rig.getLookDir(), rig.getForward(), city.anchors, city.buildings);
+  }
+  rig.update(dt, player.pos);
+  renderer.render(scene, camera);
+
+  if (running) {
+    hSpeed.textContent = player.vel.length().toFixed(1);
+    hHeight.textContent = Math.max(0, player.pos.y).toFixed(0);
+    hSuit.textContent = `${player.suit.name} - ${player.suit.saga}`;
+    hWeb.textContent = player.suit.webType === 'organic' ? 'ORGANIC' : `${Math.round(player.webTank)}%`;
+    crosshair.classList.toggle('ready', !!player.previewAnchor);
+  }
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
