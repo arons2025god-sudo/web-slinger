@@ -17,26 +17,26 @@
   #hud { position: fixed; inset: 0; pointer-events: none; }
   .panel { background: rgba(7, 10, 22, 0.78); border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55); }
 
-  #suitCard { position: absolute; top: 12px; left: 12px; padding: 7px 12px 8px; border-radius: 6px; min-width: 148px; }
-  #suitLabel { font-size: 9px; letter-spacing: 0.22em; color: #ff4453; font-weight: 800; }
-  #suitName { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.2; }
-  #suitSaga { font-size: 10px; letter-spacing: 0.12em; opacity: 0.7; text-transform: uppercase; }
+  #suitCard { position: absolute; top: 12px; left: 12px; padding: 8px 14px 9px; border-radius: 6px; min-width: 168px; }
+  #suitLabel { font-size: 10px; letter-spacing: 0.22em; color: #ff4453; font-weight: 800; }
+  #suitName { font-size: 18px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.2; }
+  #suitSaga { font-size: 11px; letter-spacing: 0.12em; opacity: 0.7; text-transform: uppercase; }
 
   #stats { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 0; }
   .stat { padding: 5px 14px 6px; text-align: center; }
   .stat + .stat { border-left: 2px solid rgba(255, 255, 255, 0.25); }
-  .stat span { display: block; font-size: 9px; letter-spacing: 0.2em; opacity: 0.65; }
-  .stat b { font-size: 20px; font-weight: 800; line-height: 1.05; }
+  .stat span { display: block; font-size: 10px; letter-spacing: 0.2em; opacity: 0.65; }
+  .stat b { font-size: 24px; font-weight: 800; line-height: 1.05; }
 
-  #webBox { position: absolute; top: 12px; right: 12px; padding: 8px 12px 9px; border-radius: 6px; width: 158px; }
+  #webBox { position: absolute; top: 12px; right: 12px; padding: 9px 13px 10px; border-radius: 6px; width: 176px; }
   #webHead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
-  #webTitle { font-size: 9px; letter-spacing: 0.22em; font-weight: 800; color: #6ea8ff; }
-  #webLabel { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; }
-  #webTrack { height: 10px; background: rgba(255, 255, 255, 0.14); border-radius: 2px; overflow: hidden; }
+  #webTitle { font-size: 10px; letter-spacing: 0.22em; font-weight: 800; color: #6ea8ff; }
+  #webLabel { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
+  #webTrack { height: 12px; background: rgba(255, 255, 255, 0.14); border-radius: 2px; overflow: hidden; }
   #webFill { height: 100%; width: 100%; background: linear-gradient(90deg, #2f6bff, #6ea8ff); transition: width 0.08s linear; }
   #webFill.organic { background: linear-gradient(90deg, #e0242f, #ff8b94); }
 
-  #hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.1em; opacity: 0.55; white-space: nowrap; }
+  #hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.1em; opacity: 0.55; white-space: nowrap; }
 
   /* ---------------- title screen ---------------- */
   #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 38%, #241a52 0%, #0b0f22 55%, #05070f 100%); }
@@ -75,7 +75,7 @@
     <div id="webHead"><div id="webTitle">WEB</div><div id="webLabel">ORGANIC</div></div>
     <div id="webTrack"><div id="webFill"></div></div>
   </div>
-  <div id="hint">Hold WEB to swing · Run into a wall and push up to climb · T changes suit</div>
+  <div id="hint">Hold WEB in the air to swing · Hold WEB on the ground to zip to a ledge · T changes suit</div>
 </div>
 
 <div id="touch" class="hidden">
@@ -88,9 +88,9 @@
 <div id="start">
   <div class="kicker">FAN GAME · HTML5</div>
   <h1>WEB<br><em>SLINGER</em></h1>
-  <div class="sub">Swing across the city at night.<br>Hold WEB to shoot a line, release to fly. Run into a wall and push up to climb it.</div>
+  <div class="sub">Swing across the city at night.<br>Jump and hold WEB to swing. From the ground, hold WEB to zip up to a ledge.</div>
   <button id="startBtn">PLAY</button>
-  <div class="keys">A / D or arrows to run · W / S to climb · SPACE to jump · SHIFT or click to swing · T to change suit</div>
+  <div class="keys">A / D or arrows to run · SPACE to jump · SHIFT or click to swing or zip · T to change suit</div>
 </div>
 
 <script type="module">
@@ -110,7 +110,7 @@ const SUITS = [
     eyeScale: 1.0,
     logo: 0x0a0a0a,
     webType: 'organic',
-    webRange: 56,
+    webRange: 34,
   },
   {
     id: 'tobey-black',
@@ -124,7 +124,7 @@ const SUITS = [
     eyeScale: 1.1,
     logo: 0xffffff,
     webType: 'organic',
-    webRange: 58,
+    webRange: 36,
   },
   {
     id: 'amazing-1',
@@ -138,7 +138,7 @@ const SUITS = [
     eyeScale: 1.35,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 48,
+    webRange: 28,
   },
   {
     id: 'amazing-2',
@@ -152,7 +152,7 @@ const SUITS = [
     eyeScale: 1.28,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 48,
+    webRange: 28,
   },
   {
     id: 'mcu-homemade',
@@ -166,7 +166,7 @@ const SUITS = [
     eyeScale: 1.2,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 46,
+    webRange: 27,
   },
   {
     id: 'mcu-stark',
@@ -180,7 +180,7 @@ const SUITS = [
     eyeScale: 1.0,
     logo: 0x0b0b0b,
     webType: 'shooter',
-    webRange: 50,
+    webRange: 30,
   },
   {
     id: 'mcu-iron-spider',
@@ -194,7 +194,7 @@ const SUITS = [
     eyeScale: 1.05,
     logo: 0xd8a52c,
     webType: 'shooter',
-    webRange: 52,
+    webRange: 31,
   },
   {
     id: 'mcu-integrated',
@@ -208,7 +208,7 @@ const SUITS = [
     eyeScale: 1.0,
     logo: 0xd8a52c,
     webType: 'shooter',
-    webRange: 50,
+    webRange: 30,
   },
 ];
 
@@ -236,7 +236,7 @@ function buildWorld(seed = 20261227) {
   let index = 0;
   while (x < WIDTH - 20) {
     const w = 12 + rand() * 14;
-    const h = 20 + Math.pow(rand(), 1.35) * 72;
+    const h = 12 + Math.pow(rand(), 1.3) * 34;
     const b = {
       x1: x,
       x2: x + w,
@@ -248,13 +248,13 @@ function buildWorld(seed = 20261227) {
     buildings.push(b);
 
     // top anchors: both corners and the roof center
-    anchors.push({ x: b.x1, y: h }, { x: b.x2, y: h }, { x: (b.x1 + b.x2) / 2, y: h });
+    anchors.push({ x: b.x1, y: h, top: true }, { x: b.x2, y: h, top: true }, { x: (b.x1 + b.x2) / 2, y: h, top: true });
     // side anchors every ~14 m, so you can web the wall at any height
-    for (let ay = 10; ay < h - 3; ay += 14) {
+    for (let ay = 9; ay < h - 3; ay += 10) {
       anchors.push({ x: b.x1, y: ay }, { x: b.x2, y: ay });
     }
 
-    const gap = 8 + rand() * 16;
+    const gap = 7 + rand() * 13;
     x += w + gap;
     index++;
   }
@@ -274,15 +274,14 @@ function buildWorld(seed = 20261227) {
 }
 
 // ===== player.js =====
-// 2D player physics: running, jumping, wall climbing and a real pendulum swing.
+// 2D player physics: running, jumping, zip up to roofs and a real pendulum swing.
 // Coordinates in meters, y is up. No DOM here, so it can be tested in Node.
 
 const GRAVITY = 30;
 const RUN_SPEED = 11;
 const JUMP_SPEED = 15;
 const AIR_ACCEL = 18;
-const CLIMB_SPEED = 7.5;
-const WALL_JUMP_X = 9;
+const ZIP_SPEED = 24;
 const WEB_SHOT_COST = 14;
 const WEB_MAX = 100;
 const WEB_RECHARGE = 16;
@@ -299,6 +298,7 @@ class Player {
     this.wallDir = 0;
     this.onGround = true;
     this.rope = null;
+    this.webLock = false;
     this.webTank = WEB_MAX;
     this.suit = suit;
 
@@ -313,7 +313,7 @@ class Player {
     this.webTank = WEB_MAX;
   }
 
-  pickAnchor() {
+  pickAnchor(forZip) {
     const dir = Math.abs(this.vx) > 2 ? Math.sign(this.vx) : this.facing;
     const chestY = this.y + 1.3;
     const range = this.suit.webRange;
@@ -326,10 +326,17 @@ class Player {
       if (dist < 7 || dist > range) continue;
       if (dy < 3) continue;
       if (dx * dir < 3) continue;
-      const angle = Math.atan2(Math.abs(dx), dy); // 0 straight up, pi/2 sideways
-      const angleScore = 1 - Math.abs(angle - 0.85) / 0.85;
-      const distScore = 1 - Math.abs(dist - 26) / 40;
-      const score = angleScore * 2 + distScore + dy / dist;
+      if (forZip && !a.top) continue;
+      let score;
+      if (forZip) {
+        // zip: pick the nearest roof edge above, so the line does not cross a wall
+        score = (dy / dist) * 1.5 - dist / 50;
+      } else {
+        const angle = Math.atan2(Math.abs(dx), dy); // 0 straight up, pi/2 sideways
+        const angleScore = 1 - Math.abs(angle - 0.85) / 0.85;
+        const distScore = 1 - Math.abs(dist - 26) / 40;
+        score = angleScore * 2 + distScore + dy / dist;
+      }
       if (score > bestScore) {
         bestScore = score;
         best = a;
@@ -346,45 +353,66 @@ class Player {
     if (wantDir > 0.2) this.facing = 1;
     else if (wantDir < -0.2) this.facing = -1;
 
-    // ---- rope attach / release
-    if (this.rope) {
-      if (!input.web) {
+    // ---- web attach / release
+    // Hanging from the air is a swing; shooting from the ground is a zip that pulls you up.
+    if (!input.web) {
+      this.webLock = false;
+      if (this.rope) {
+        const mode = this.rope.mode;
         this.rope = null;
-        if (this.vy > -2) {
+        if (mode === 'swing' && this.vy > -2) {
           const dir = this.vx !== 0 ? Math.sign(this.vx) : this.facing;
           this.vx += dir * 2.5;
           this.vy += 2.5;
         }
       }
-    } else if (input.web) {
+    } else if (!this.rope && !this.webLock) {
       const shooter = this.suit.webType === 'shooter';
       if (!shooter || this.webTank >= WEB_SHOT_COST) {
-        const a = this.pickAnchor();
+        const a = this.pickAnchor(this.onGround);
         if (a) {
           if (shooter) this.webTank -= WEB_SHOT_COST;
           const chestY = this.y + 1.3;
-          this.rope = { x: a.x, y: a.y, len: Math.hypot(a.x - this.x, a.y - chestY) };
+          this.rope = {
+            x: a.x,
+            y: a.y,
+            len: Math.hypot(a.x - this.x, a.y - chestY),
+            mode: this.onGround ? 'zip' : 'swing',
+            top: !!a.top,
+          };
         }
       }
     }
 
     const onGround = this.onGround;
-    const onWall = this.wallDir !== 0 && !this.rope;
 
-    if (this.rope) {
+    if (this.rope && this.rope.mode === 'zip') {
+      this.state = 'zip';
+      const tx = this.rope.x - this.x;
+      const ty = this.rope.y - (this.y + 1.3);
+      const d = Math.hypot(tx, ty);
+      if (d < 1.8) {
+        const dirX = tx >= 0 ? 1 : -1;
+        if (this.rope.top) {
+          // land right on the roof edge
+          this.x = this.rope.x;
+          this.y = this.rope.y;
+          this.vy = 0;
+          this.vx = dirX * 3;
+        } else {
+          this.vy = Math.max(this.vy, 6.5);
+          this.vx += dirX * 4;
+        }
+        this.rope = null;
+        this.webLock = true;
+      } else {
+        this.vx = (tx / d) * ZIP_SPEED;
+        this.vy = (ty / d) * ZIP_SPEED;
+      }
+    } else if (this.rope) {
       this.state = 'swing';
       this.vy -= GRAVITY * dt;
       this.vx += wantDir * AIR_ACCEL * 0.5 * dt;
-    } else if (onWall && (wantDir * this.wallDir > 0.2 || Math.abs(input.vert) > 0.2)) {
-      this.state = 'climb';
-      this.vx = 0;
-      this.vy = input.vert * CLIMB_SPEED;
-      if (jumpPress) {
-        this.vy = JUMP_SPEED;
-        this.vx = -this.wallDir * WALL_JUMP_X;
-        this.wallDir = 0;
-        this.state = 'air';
-      }
     } else if (onGround && !jumpPress) {
       this.state = 'ground';
       this.vx += (wantDir * RUN_SPEED - this.vx) * Math.min(1, 14 * dt);
@@ -403,7 +431,7 @@ class Player {
     this.y += this.vy * dt;
 
     // pendulum constraint: rigid rope
-    if (this.rope) {
+    if (this.rope && this.rope.mode === 'swing') {
       const chestY = this.y + 1.3;
       const dx = this.x - this.rope.x;
       const dy = chestY - this.rope.y;
@@ -428,17 +456,20 @@ class Player {
     const near = 0.09;
     const r = this.r;
     for (const b of this.world.buildings) {
-      if (this.y >= b.h || this.y + this.h <= 0) continue;
+      if (this.y > b.h || this.y + this.h <= 0) continue;
       if (this.x + r <= b.x1 - near || this.x - r >= b.x2 + near) continue;
 
       if (this.x + r > b.x1 && this.x - r < b.x2) {
         const left = this.x + r - b.x1;
         const right = b.x2 - (this.x - r);
         const top = b.h - this.y;
+        const zipping = this.rope && this.rope.mode === 'zip';
         if (top <= 0.55 && this.vy <= 0.01) {
           this.y = b.h;
           this.vy = 0;
           grounded = true;
+        } else if (zipping) {
+          // a zip line climbs along the wall up to the roof edge: let it pass
         } else if (left < right) {
           this.x = b.x1 - r;
           if (this.vx > 0) this.vx = 0;
@@ -458,7 +489,7 @@ class Player {
     }
 
     // ground and world limits
-    if (this.y < 0) {
+    if (this.y <= 0) {
       this.y = 0;
       if (this.vy < 0) this.vy = 0;
       grounded = true;
@@ -477,8 +508,8 @@ class Player {
     this.wallDir = wall;
     if (grounded && !this.rope) this.state = 'ground';
 
-    // web tank refill: on ground or clinging to a wall
-    if (this.suit.webType === 'shooter' && !this.rope && (grounded || wall !== 0)) {
+    // web tank refill on the ground
+    if (this.suit.webType === 'shooter' && !this.rope && grounded) {
       this.webTank = Math.min(WEB_MAX, this.webTank + WEB_RECHARGE * dt);
     }
   }
@@ -513,17 +544,6 @@ function poseFor(p, t) {
       armL: [-0.55, 0.75],
       legL: [-0.3, -0.25],
       legR: [0.2, -0.12],
-    };
-  }
-  if (p.state === 'climb') {
-    const a = Math.sin(t * 9);
-    const b = Math.cos(t * 9);
-    return {
-      lean: 0.06,
-      armR: [2.65 + 0.25 * a, 0.2],
-      armL: [2.45 - 0.25 * a, 0.2],
-      legL: [0.45 + 0.3 * b, -1.0],
-      legR: [0.55 - 0.3 * b, -1.0],
     };
   }
   if (p.state === 'ground' && Math.abs(p.vx) > 1) {
@@ -589,9 +609,9 @@ class Renderer {
     this.dpr = dpr;
   }
 
-  // pixels per meter
+  // pixels per meter: the hero takes about a seventh of the screen height
   scale() {
-    return Math.min(this.W / 36, this.H / 20);
+    return this.W >= this.H ? this.H / 15 : this.H / 28;
   }
 
   drawSkyline(ctx, cam, s, sy, parallax, color, scaleH) {
@@ -606,7 +626,7 @@ class Renderer {
         const wx = t.x + k * span;
         const x = (wx - offset) * s + this.W / 2;
         const w = t.w * s;
-        const h = t.h * s * scaleH * 0.55;
+        const h = t.h * s * scaleH * 0.12;
         if (x + w < 0 || x > this.W) continue;
         ctx.fillRect(x, yb - h, w, h);
       }
@@ -1057,7 +1077,7 @@ function frame(now) {
     const maxX = Math.max(world.width - viewW / 2, world.width / 2);
     tx = Math.max(minX, Math.min(maxX, tx));
     const minY = Math.max(0, viewH / 2 - 6);
-    const maxY = Math.max(minY, 95);
+    const maxY = Math.max(minY, 75);
     ty = Math.max(minY, Math.min(maxY, ty));
     const k = 1 - Math.exp(-6 * dt);
     cam.x += (tx - cam.x) * k;
