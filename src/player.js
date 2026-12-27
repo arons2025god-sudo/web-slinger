@@ -1,6 +1,7 @@
 // 2D player physics: running, jumping, zip up to roofs and a real pendulum swing.
 // Coordinates in meters, y is up. No DOM here, so it can be tested in Node.
-// Buildings are only solid on top (roofs) and on the street: walls never block the player.
+// Roofs and the street are solid. Side walls block only when you come from
+// outside; if you are inside a building you can walk out freely.
 
 const GRAVITY = 32;
 const RUN_SPEED = 10.5;
@@ -184,12 +185,14 @@ export class Player {
         this.vy -= DIVE_ACCEL * dt;
         this.vx *= 1 - 1.4 * dt;
       }
-      this.vx += wantDir * AIR_ACCEL * dt;
+      // air control, except during a jump flip
+      if (this.spinT <= 0 || onGround) this.vx += wantDir * AIR_ACCEL * dt;
       const maxVx = 28;
       if (Math.abs(this.vx) > maxVx) this.vx = Math.sign(this.vx) * maxVx;
     }
 
     // integrate
+    const prevX = this.x;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
@@ -215,11 +218,26 @@ export class Player {
       }
     }
 
-    // collisions: only roofs and the street are solid, walls never block
+    // collisions: roofs and the street are solid. Side walls block only when you
+    // come from outside; if you are already inside the building, they do not,
+    // so you can walk out and never get trapped.
     let grounded = false;
     let wall = 0;
     const r = this.r;
     for (const b of this.world.buildings) {
+      const overlapping = this.x + r > b.x1 && this.x - r < b.x2;
+      if (overlapping && this.y < b.h - 0.55 && this.y + this.h > 0) {
+        const wasInside = prevX > b.x1 && prevX < b.x2;
+        if (!wasInside) {
+          if (prevX <= b.x1) {
+            this.x = b.x1 - r;
+            if (this.vx > 0) this.vx = 0;
+          } else if (prevX >= b.x2) {
+            this.x = b.x2 + r;
+            if (this.vx < 0) this.vx = 0;
+          }
+        }
+      }
       if (this.x + r <= b.x1 || this.x - r >= b.x2) continue;
       if (this.y > b.h || this.y + this.h <= 0) continue;
       const top = b.h - this.y;
@@ -227,6 +245,7 @@ export class Player {
         this.y = b.h;
         this.vy = 0;
         grounded = true;
+        wall = 0;
       }
     }
 
