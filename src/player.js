@@ -1,7 +1,7 @@
 // 2D player physics: running, jumping, zip up to roofs and a real pendulum swing.
 // Coordinates in meters, y is up. No DOM here, so it can be tested in Node.
-// Roofs and the street are solid. Side walls block only when you come from
-// outside; if you are inside a building you can walk out freely.
+// Roofs and the street are solid. Side walls block only when you walk on the
+// ground from outside; in the air, swinging, or from inside a building you pass.
 
 const GRAVITY = 32;
 const RUN_SPEED = 10.5;
@@ -219,8 +219,8 @@ export class Player {
     }
 
     // collisions: roofs and the street are solid. Side walls block only when you
-    // come from outside; if you are already inside the building, they do not,
-    // so you can walk out and never get trapped.
+    // walk on the ground from outside; in the air or swinging you pass straight
+    // through, and from inside the building you can always walk out.
     let grounded = false;
     let wall = 0;
     const r = this.r;
@@ -228,7 +228,7 @@ export class Player {
       const overlapping = this.x + r > b.x1 && this.x - r < b.x2;
       if (overlapping && this.y < b.h - 0.55 && this.y + this.h > 0) {
         const wasInside = prevX > b.x1 && prevX < b.x2;
-        if (!wasInside) {
+        if (!wasInside && onGround && !this.rope) {
           if (prevX <= b.x1) {
             this.x = b.x1 - r;
             if (this.vx > 0) this.vx = 0;
@@ -245,7 +245,6 @@ export class Player {
         this.y = b.h;
         this.vy = 0;
         grounded = true;
-        wall = 0;
       }
     }
 
@@ -254,7 +253,6 @@ export class Player {
       this.y = 0;
       if (this.vy < 0) this.vy = 0;
       grounded = true;
-      wall = 0;
     }
     if (this.x < this.r) {
       this.x = this.r;
