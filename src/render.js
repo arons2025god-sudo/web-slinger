@@ -207,12 +207,20 @@ export class Renderer {
 
     const black = '#08090f';
     const primary = hexColor(suit.primary);
-    const armsC = look.arms || primary;
-    const legsC = look.legs || hexColor(suit.secondary);
-    const glovesC = look.gloves || primary;
-    const bootsC = look.boots || primary;
+    const c = {
+      torso: look.torso || primary,
+      flank: look.flank || null,
+      head: look.head || look.torso || primary,
+      upperArm: look.upperArm || primary,
+      forearm: look.forearm || look.upperArm || primary,
+      hand: look.hand || look.forearm || look.upperArm || primary,
+      thigh: look.thigh || hexColor(suit.secondary),
+      boot: look.boot || look.thigh || primary,
+      bootSplit: look.bootSplit == null ? 0.4 : look.bootSplit,
+    };
 
-    const limb = (ox, oy, a1, l1, a2, l2, w, color) => {
+    // two-bone limb; colorB covers the lower part of the second bone from split
+    const limb = (ox, oy, a1, l1, a2, l2, w, colorA, colorB, split) => {
       const ex = ox + Math.sin(a1) * l1;
       const ey = oy + Math.cos(a1) * l1;
       const hx = ex + Math.sin(a1 + a2) * l2;
@@ -226,9 +234,20 @@ export class Renderer {
       ctx.strokeStyle = black;
       ctx.lineWidth = w + 0.15;
       ctx.stroke();
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = colorA;
       ctx.lineWidth = w;
       ctx.stroke();
+      if (colorB && colorB !== colorA) {
+        const f = split == null ? 0.4 : split;
+        const mx = ex + (hx - ex) * f;
+        const my = ey + (hy - ey) * f;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(hx, hy);
+        ctx.strokeStyle = colorB;
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
       return [hx, hy, ex, ey];
     };
 
@@ -266,14 +285,14 @@ export class Renderer {
     }
 
     // back arm
-    let hand = limb(0, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, armsC);
-    this.drawCircle(ctx, hand[0], hand[1], 0.1, glovesC, black);
+    let hand = limb(0, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, c.upperArm, c.forearm, 0.15);
+    this.drawCircle(ctx, hand[0], hand[1], 0.1, c.hand, black);
     // back leg
-    let foot = limb(0, HIP, pose.legL[0], 0.48, pose.legL[1], 0.48, 0.21, legsC);
-    this.drawCircle(ctx, foot[0], foot[1], 0.12, bootsC, black);
+    let foot = limb(0, HIP, pose.legL[0], 0.48, pose.legL[1], 0.48, 0.21, c.thigh, c.boot, c.bootSplit);
+    this.drawCircle(ctx, foot[0], foot[1], 0.12, c.boot, black);
     // front leg
-    foot = limb(0, HIP, pose.legR[0], 0.48, pose.legR[1], 0.48, 0.21, legsC);
-    this.drawCircle(ctx, foot[0], foot[1], 0.12, bootsC, black);
+    foot = limb(0, HIP, pose.legR[0], 0.48, pose.legR[1], 0.48, 0.21, c.thigh, c.boot, c.bootSplit);
+    this.drawCircle(ctx, foot[0], foot[1], 0.12, c.boot, black);
 
     // torso
     ctx.lineCap = 'round';
@@ -283,9 +302,21 @@ export class Renderer {
     ctx.strokeStyle = black;
     ctx.lineWidth = 0.46 + 0.15;
     ctx.stroke();
-    ctx.strokeStyle = primary;
+    ctx.strokeStyle = c.torso;
     ctx.lineWidth = 0.46;
     ctx.stroke();
+
+    // blue or black side panels
+    if (c.flank) {
+      ctx.strokeStyle = c.flank;
+      ctx.lineWidth = 0.12;
+      ctx.beginPath();
+      ctx.moveTo(-0.18, -0.99);
+      ctx.lineTo(-0.17, -1.41);
+      ctx.moveTo(0.18, -0.99);
+      ctx.lineTo(0.17, -1.41);
+      ctx.stroke();
+    }
 
     // belt / gold trim on the waist
     if (look.belt) {
@@ -321,6 +352,16 @@ export class Renderer {
       this.drawWebLines(ctx, -0.22, -1.42, 0.44, 0.42, look.web, 0.022);
     }
 
+    // zipper on the homemade hoodie
+    if (look.zipper) {
+      ctx.strokeStyle = look.zipper;
+      ctx.lineWidth = 0.03;
+      ctx.beginPath();
+      ctx.moveTo(0.02, -1.44);
+      ctx.lineTo(0.02, -0.98);
+      ctx.stroke();
+    }
+
     // glossy highlight (black suit, iron spider)
     if (look.sheen) {
       ctx.strokeStyle = `rgba(255,255,255,${look.sheen * 0.5})`;
@@ -339,8 +380,8 @@ export class Renderer {
     }
 
     // front arm
-    hand = limb(0, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, armsC);
-    this.drawCircle(ctx, hand[0], hand[1], 0.1, glovesC, black);
+    hand = limb(0, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, c.upperArm, c.forearm, 0.15);
+    this.drawCircle(ctx, hand[0], hand[1], 0.1, c.hand, black);
 
     // gold arm bands (iron spider / integrated)
     if (look.goldLines) {
@@ -386,7 +427,7 @@ export class Renderer {
     }
 
     // head
-    this.drawCircle(ctx, 0, -1.66, 0.2, primary, black);
+    this.drawCircle(ctx, 0, -1.66, 0.2, c.head, black);
     if (look.web) {
       ctx.save();
       ctx.beginPath();
