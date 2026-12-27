@@ -108,8 +108,9 @@
 
 <script type="module">
 // ===== suits.js =====
-// Suits for the 2D game. Colors, eye shape and web type.
-// webType: "organic" has unlimited web, "shooter" uses a tank that refills on walls and ground.
+// Suits for the 2D game: colors, look (drawing details), web effects and web sound.
+// webType: "organic" has unlimited web, "shooter" uses a tank that refills on the ground.
+
 const SUITS = [
   {
     id: 'tobey-classic',
@@ -124,20 +125,44 @@ const SUITS = [
     logo: 0x0a0a0a,
     webType: 'organic',
     webRange: 34,
+    look: {
+      web: '#6b0f18',         // raised web lines
+      arms: '#c81e2b', gloves: '#c81e2b',
+      legs: '#1c3fa8', boots: '#c81e2b',
+      belt: null,
+      emblem: { type: 'spider', color: '#0a0a0a', scale: 0.95 },
+      eyes: { type: 'tobey', color: '#f6f8ff', rim: '#0a0a0a', scale: 1.0 },
+      shooter: null,
+      sheen: 0,
+    },
+    webFx: { shape: 'wisp', color: '#f4f4ea', glow: null, count: 5, speed: 3.5, life: 0.2, size: 0.06, spread: 0.5 },
+    sound: { noise: 1.0, tone: 0.12, f0: 260, f1: 820, dur: 0.13, gain: 0.2, clicks: 0 },
   },
   {
     id: 'tobey-black',
     name: 'Black Suit',
     saga: 'Tobey Trilogy',
-    primary: 0x1a1a24,
-    secondary: 0x1a1a24,
+    primary: 0x15151d,
+    secondary: 0x15151d,
     accent: 0xf2f2f2,
-    eye: 0xf6f8ff,
+    eye: 0xffffff,
     eyeBorder: 0x000000,
     eyeScale: 1.1,
     logo: 0xffffff,
     webType: 'organic',
     webRange: 36,
+    look: {
+      web: null,
+      arms: '#15151d', gloves: '#15151d',
+      legs: '#15151d', boots: '#15151d',
+      belt: null,
+      emblem: { type: 'wide', color: '#f2f2f2', scale: 1.25 },
+      eyes: { type: 'round', color: '#ffffff', rim: '#000000', scale: 1.3 },
+      shooter: null,
+      sheen: 0.4,
+    },
+    webFx: { shape: 'wisp', color: '#c9c9ff', glow: null, count: 7, speed: 4.5, life: 0.26, size: 0.065, spread: 0.6 },
+    sound: { noise: 1.0, tone: 0.22, f0: 190, f1: 640, dur: 0.16, gain: 0.24, clicks: 0 },
   },
   {
     id: 'amazing-1',
@@ -146,12 +171,24 @@ const SUITS = [
     primary: 0xcf2027,
     secondary: 0x1b3d9e,
     accent: 0xffffff,
-    eye: 0xffffff,
+    eye: 0xf7f4cf,
     eyeBorder: 0x0b0b0b,
-    eyeScale: 1.35,
-    logo: 0x0b0b0b,
+    eyeScale: 1.2,
+    logo: 0x3a0a10,
     webType: 'shooter',
     webRange: 28,
+    look: {
+      web: '#3a0a10',
+      arms: '#1b3d9e', gloves: '#cf2027',
+      legs: '#1b3d9e', boots: '#cf2027',
+      belt: '#3a0a10',
+      emblem: { type: 'spider', color: '#3a0a10', scale: 1.05 },
+      eyes: { type: 'round', color: '#f7f4cf', rim: '#0b0b0b', scale: 1.2 },
+      shooter: { color: '#d7dbe4', led: '#7dfc8a' },
+      sheen: 0,
+    },
+    webFx: { shape: 'spark', color: '#a8ecff', glow: '#35c9ff', count: 12, speed: 8, life: 0.3, size: 0.055, spread: 0.8 },
+    sound: { noise: 0.7, tone: 0.55, toneType: 'sawtooth', f0: 900, f1: 2600, dur: 0.11, gain: 0.28, clicks: 2, clickFreq: 2900, clickGap: 0.03 },
   },
   {
     id: 'amazing-2',
@@ -162,10 +199,22 @@ const SUITS = [
     accent: 0xffffff,
     eye: 0xffffff,
     eyeBorder: 0x0b0b0b,
-    eyeScale: 1.28,
+    eyeScale: 1.35,
     logo: 0x0b0b0b,
     webType: 'shooter',
     webRange: 28,
+    look: {
+      web: '#4a0c12',
+      arms: '#b81b25', gloves: '#b81b25',
+      legs: '#16307d', boots: '#b81b25',
+      belt: '#0b0b0b',
+      emblem: { type: 'wide', color: '#0b0b0b', scale: 1.15 },
+      eyes: { type: 'big', color: '#ffffff', rim: '#0b0b0b', scale: 1.4 },
+      shooter: { color: '#c9ced8', led: '#ff3b3b' },
+      sheen: 0,
+    },
+    webFx: { shape: 'spark', color: '#dfe6ff', glow: '#ff4646', count: 14, speed: 9, life: 0.34, size: 0.06, spread: 0.9 },
+    sound: { noise: 0.85, tone: 0.6, toneType: 'square', f0: 700, f1: 2200, dur: 0.15, gain: 0.32, clicks: 3, clickFreq: 2100, clickGap: 0.026 },
   },
   {
     id: 'mcu-homemade',
@@ -180,6 +229,19 @@ const SUITS = [
     logo: 0x0b0b0b,
     webType: 'shooter',
     webRange: 27,
+    look: {
+      web: null,
+      arms: '#27356b', gloves: '#b51f2a',
+      legs: '#27356b', boots: '#8a8f99',
+      belt: null,
+      emblem: { type: 'none', color: '#0b0b0b', scale: 1 },
+      eyes: { type: 'expressive', color: '#f6f8ff', rim: '#0b0b0b', scale: 1.25 },
+      shooter: { color: '#8a8f99', led: '#ffd54a', chunky: true },
+      sheen: 0,
+      hood: true,
+    },
+    webFx: { shape: 'spark', color: '#cfd6e2', glow: null, count: 8, speed: 5, life: 0.26, size: 0.07, spread: 1.1 },
+    sound: { noise: 0.95, tone: 0.2, toneType: 'triangle', f0: 480, f1: 1350, dur: 0.1, gain: 0.24, clicks: 1, clickFreq: 1500, clickGap: 0.03 },
   },
   {
     id: 'mcu-stark',
@@ -190,10 +252,22 @@ const SUITS = [
     accent: 0xffffff,
     eye: 0xf6f8ff,
     eyeBorder: 0x0b0b0b,
-    eyeScale: 1.0,
+    eyeScale: 1.15,
     logo: 0x0b0b0b,
     webType: 'shooter',
     webRange: 30,
+    look: {
+      web: '#1d1d24',
+      arms: '#1a3f9e', gloves: '#c7202c',
+      legs: '#1a3f9e', boots: '#c7202c',
+      belt: '#c7202c',
+      emblem: { type: 'spider', color: '#0b0b0b', scale: 1.1 },
+      eyes: { type: 'big', color: '#f6f8ff', rim: '#0b0b0b', scale: 1.2 },
+      shooter: { color: '#2b2f3a', led: '#4fc3ff' },
+      sheen: 0,
+    },
+    webFx: { shape: 'spark', color: '#9fd8ff', glow: '#2f8bff', count: 12, speed: 9, life: 0.3, size: 0.055, spread: 0.8 },
+    sound: { noise: 0.4, tone: 0.6, toneType: 'sine', f0: 1200, f1: 3300, dur: 0.1, gain: 0.26, clicks: 2, clickFreq: 3600, clickGap: 0.022 },
   },
   {
     id: 'mcu-iron-spider',
@@ -203,11 +277,24 @@ const SUITS = [
     secondary: 0xd8a52c,
     accent: 0xd8a52c,
     eye: 0xffd45e,
-    eyeBorder: 0xd8a52c,
+    eyeBorder: 0x8a5a00,
     eyeScale: 1.05,
-    logo: 0xd8a52c,
+    logo: 0xffd45e,
     webType: 'shooter',
     webRange: 31,
+    look: {
+      web: null,
+      arms: '#b31d28', gloves: '#d8a52c',
+      legs: '#14203f', boots: '#d8a52c',
+      belt: '#d8a52c',
+      goldLines: '#ffd45e',
+      emblem: { type: 'gold', color: '#ffd45e', scale: 1.35 },
+      eyes: { type: 'gold', color: '#ffe9a8', rim: '#d8a52c', scale: 1.1 },
+      shooter: { color: '#d8a52c', led: '#ffe9a8' },
+      sheen: 0.25,
+    },
+    webFx: { shape: 'spark', color: '#ffe07a', glow: '#ffb300', count: 15, speed: 10, life: 0.34, size: 0.06, spread: 0.9 },
+    sound: { noise: 0.35, tone: 0.65, toneType: 'triangle', f0: 1500, f1: 3800, dur: 0.12, gain: 0.28, clicks: 2, clickFreq: 4200, clickGap: 0.02 },
   },
   {
     id: 'mcu-integrated',
@@ -222,6 +309,19 @@ const SUITS = [
     logo: 0xd8a52c,
     webType: 'shooter',
     webRange: 30,
+    look: {
+      web: '#16130f',
+      arms: '#b01d29', gloves: '#d8a52c',
+      legs: '#141a2e', boots: '#b01d29',
+      belt: '#d8a52c',
+      goldLines: '#d8a52c',
+      emblem: { type: 'gold', color: '#d8a52c', scale: 1.2 },
+      eyes: { type: 'gold', color: '#f6f8ff', rim: '#d8a52c', scale: 1.05 },
+      shooter: { color: '#1d1d24', led: '#ffd45e' },
+      sheen: 0,
+    },
+    webFx: { shape: 'spark', color: '#ffd66b', glow: '#ff8a1f', count: 12, speed: 9, life: 0.3, size: 0.06, spread: 0.9 },
+    sound: { noise: 0.5, tone: 0.6, toneType: 'sawtooth', f0: 1100, f1: 3000, dur: 0.12, gain: 0.28, clicks: 1, clickFreq: 3200, clickGap: 0.025 },
   },
 ];
 
@@ -314,6 +414,7 @@ class Player {
     this.rope = null;
     this.ghosts = new Set(); // buildings passed through with a web, climbed out instead of snapped back
     this.webLock = false;
+    this.shotFlash = 0;
     this.webTank = WEB_MAX;
     this.suit = suit;
 
@@ -370,6 +471,7 @@ class Player {
   }
 
   update(dt, input) {
+    if (this.shotFlash > 0) this.shotFlash = Math.max(0, this.shotFlash - dt);
     const wantDir = input.move;
     const jumpPress = input.jump;
     input.jump = false;
@@ -406,6 +508,7 @@ class Player {
             mode: this.onGround ? 'zip' : 'swing',
             top: !!a.top,
           };
+          this.shotFlash = 0.22;
         }
       }
     }
@@ -549,6 +652,165 @@ class Player {
     }
   }
 }
+
+// ===== fx.js =====
+// Web shot particles. Coordinates are world meters (y is up), same as the player.
+
+class FX {
+  constructor() {
+    this.parts = [];
+  }
+
+  burst(x, y, dirX, dirY, cfg) {
+    const base = Math.atan2(dirY, dirX);
+    const n = cfg.count;
+    for (let i = 0; i < n; i++) {
+      const a = base + (Math.random() - 0.5) * (cfg.spread || 0.8);
+      const sp = cfg.speed * (0.35 + Math.random() * 0.95);
+      const life = cfg.life * (0.6 + Math.random() * 0.7);
+      this.parts.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life,
+        max: life,
+        size: (cfg.size || 0.06) * (0.6 + Math.random() * 0.8),
+        color: cfg.color,
+        glow: cfg.glow || null,
+        shape: cfg.shape || 'spark',
+      });
+    }
+  }
+
+  update(dt) {
+    for (const pt of this.parts) {
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy -= 8 * dt;
+      const drag = 1 - 2.4 * dt;
+      pt.vx *= drag;
+      pt.vy *= drag;
+      pt.life -= dt;
+    }
+    if (this.parts.length) this.parts = this.parts.filter((pt) => pt.life > 0);
+  }
+
+  draw(ctx, sx, sy, s) {
+    for (const pt of this.parts) {
+      const a = Math.max(0, pt.life / pt.max);
+      const px = sx(pt.x);
+      const py = sy(pt.y);
+      const r = Math.max(1.2, pt.size * s * (0.8 + a * 1.1));
+      ctx.globalAlpha = Math.min(1, a * 1.5);
+      if (pt.glow) {
+        ctx.fillStyle = pt.glow;
+        ctx.beginPath();
+        ctx.arc(px, py, r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(px, py, pt.shape === 'wisp' ? r * 0.7 : r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ===== audio.js =====
+// Web shooter sounds, made with Web Audio (no sound files needed).
+// Each suit passes its own numbers: f0..f1 sweep, noise, tone, mechanical clicks.
+
+let ac = null;
+let noiseBuf = null;
+
+function ctx() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ac = new AC();
+    } catch (e) {
+      return null;
+    }
+  }
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  return ac;
+}
+
+function noise(c) {
+  if (!noiseBuf) {
+    const len = Math.floor(c.sampleRate * 0.6);
+    noiseBuf = c.createBuffer(1, len, c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuf;
+}
+
+const Sfx = {
+  unlock() {
+    ctx();
+  },
+
+  thwip(s) {
+    const c = ctx();
+    if (!c) return;
+    const t0 = c.currentTime + 0.005;
+    const gain = s.gain || 0.25;
+    const dur = s.dur || 0.12;
+
+    // airy sweep: noise through a bandpass that rises
+    if (s.noise > 0) {
+      const src = c.createBufferSource();
+      src.buffer = noise(c);
+      src.loop = true;
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.6;
+      bp.frequency.setValueAtTime(s.f0, t0);
+      bp.frequency.exponentialRampToValueAtTime(s.f1, t0 + dur);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain * s.noise, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(bp).connect(g).connect(c.destination);
+      src.start(t0);
+      src.stop(t0 + dur + 0.05);
+    }
+
+    // tonal part: the "pew" of the strand leaving the wrist
+    if (s.tone > 0) {
+      const osc = c.createOscillator();
+      osc.type = s.toneType || 'sawtooth';
+      osc.frequency.setValueAtTime(s.f0 * 0.7, t0);
+      osc.frequency.exponentialRampToValueAtTime(s.f1 * 1.1, t0 + dur * 0.55);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain * s.tone, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.05);
+    }
+
+    // mechanical clicks of the shooter
+    const clicks = s.clicks || 0;
+    for (let i = 0; i < clicks; i++) {
+      const at = t0 + i * (s.clickGap || 0.03);
+      const o = c.createOscillator();
+      o.type = 'square';
+      o.frequency.setValueAtTime(s.clickFreq || 2400, at);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gain * 0.45, at + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.02);
+      o.connect(g).connect(c.destination);
+      o.start(at);
+      o.stop(at + 0.03);
+    }
+  },
+};
 
 // ===== render.js =====
 // Canvas 2D renderer: night city, buildings with lit windows, articulated hero.
@@ -717,8 +979,61 @@ class Renderer {
     }
   }
 
+  drawSpider(ctx, cx, cy, sc, color, kind) {
+    const w = kind === 'gold' ? 1.25 : kind === 'wide' ? 1.1 : 0.95;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 0.015 * sc, 0.03 * sc, 0.07 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 0.07 * sc, 0.022 * sc, 0.038 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 0.022 * sc;
+    const reach = 0.115 * sc * w;
+    const dirs = [-0.1, -0.055, 0.055, 0.1];
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const y0 = cy - 0.055 * sc + i * 0.042 * sc;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * 0.015 * sc, y0);
+        ctx.lineTo(cx + side * reach * 0.62, y0 + dirs[i] * 0.45 * sc);
+        ctx.lineTo(cx + side * reach, y0 + dirs[i] * 1.35 * sc);
+        ctx.stroke();
+      }
+    }
+  }
+
+  drawWebLines(ctx, x, y, w, h, color, lw) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    const step = w / 4;
+    for (let i = 0; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + i * step, y);
+      ctx.lineTo(x + i * step - w * 0.25, y + h);
+      ctx.stroke();
+    }
+    const rows = Math.round(h / (w / 4));
+    for (let j = 0; j <= rows; j++) {
+      const ry = y + (j * h) / rows;
+      ctx.beginPath();
+      ctx.moveTo(x, ry + 0.02);
+      ctx.quadraticCurveTo(x + w / 2, ry - 0.03, x + w, ry + 0.02);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   drawPlayer(ctx, p, sx, sy, s) {
     const suit = p.suit;
+    const look = suit.look;
     const pose = poseFor(p, this.time);
 
     ctx.save();
@@ -731,7 +1046,10 @@ class Renderer {
 
     const black = '#08090f';
     const primary = hexColor(suit.primary);
-    const secondary = hexColor(suit.secondary);
+    const armsC = look.arms || primary;
+    const legsC = look.legs || hexColor(suit.secondary);
+    const glovesC = look.gloves || primary;
+    const bootsC = look.boots || primary;
 
     const limb = (ox, oy, a1, l1, a2, l2, w, color) => {
       const ex = ox + Math.sin(a1) * l1;
@@ -750,21 +1068,21 @@ class Renderer {
       ctx.strokeStyle = color;
       ctx.lineWidth = w;
       ctx.stroke();
-      return [hx, hy];
+      return [hx, hy, ex, ey];
     };
 
     const SH = -1.38; // shoulders
     const HIP = -0.95; // hips
 
     // back arm
-    let hand = limb(0, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, secondary);
-    this.drawCircle(ctx, hand[0], hand[1], 0.1, primary, black);
+    let hand = limb(0, SH, pose.armL[0], 0.38, pose.armL[1], 0.36, 0.17, armsC);
+    this.drawCircle(ctx, hand[0], hand[1], 0.1, glovesC, black);
     // back leg
-    let foot = limb(0, HIP, pose.legL[0], 0.48, pose.legL[1], 0.48, 0.21, secondary);
-    this.drawCircle(ctx, foot[0], foot[1], 0.12, primary, black);
+    let foot = limb(0, HIP, pose.legL[0], 0.48, pose.legL[1], 0.48, 0.21, legsC);
+    this.drawCircle(ctx, foot[0], foot[1], 0.12, bootsC, black);
     // front leg
-    foot = limb(0, HIP, pose.legR[0], 0.48, pose.legR[1], 0.48, 0.21, secondary);
-    this.drawCircle(ctx, foot[0], foot[1], 0.12, primary, black);
+    foot = limb(0, HIP, pose.legR[0], 0.48, pose.legR[1], 0.48, 0.21, legsC);
+    this.drawCircle(ctx, foot[0], foot[1], 0.12, bootsC, black);
 
     // torso
     ctx.lineCap = 'round';
@@ -778,41 +1096,175 @@ class Renderer {
     ctx.lineWidth = 0.46;
     ctx.stroke();
 
-    // spider emblem
-    ctx.strokeStyle = hexColor(suit.logo);
-    ctx.lineWidth = 0.045;
-    ctx.beginPath();
-    ctx.moveTo(0, -1.13);
-    ctx.lineTo(0, -1.3);
-    for (const ey of [-1.15, -1.21, -1.27]) {
-      ctx.moveTo(-0.11, ey);
-      ctx.lineTo(0.11, ey);
+    // belt / gold trim on the waist
+    if (look.belt) {
+      ctx.strokeStyle = look.belt;
+      ctx.lineWidth = 0.075;
+      ctx.beginPath();
+      ctx.moveTo(-0.2, -1.0);
+      ctx.lineTo(0.2, -1.0);
+      ctx.stroke();
     }
-    ctx.stroke();
+    if (look.goldLines) {
+      ctx.strokeStyle = look.goldLines;
+      ctx.lineWidth = 0.035;
+      ctx.beginPath();
+      ctx.moveTo(-0.2, -1.06);
+      ctx.lineTo(0.2, -1.06);
+      ctx.stroke();
+    }
+
+    // raised web pattern on the torso
+    if (look.web) {
+      this.drawWebLines(ctx, -0.22, -1.42, 0.44, 0.42, look.web, 0.022);
+    }
+
+    // glossy highlight (black suit, iron spider)
+    if (look.sheen) {
+      ctx.strokeStyle = `rgba(255,255,255,${look.sheen * 0.5})`;
+      ctx.lineWidth = 0.06;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0.07, -1.35);
+      ctx.lineTo(0.07, -1.1);
+      ctx.stroke();
+    }
+
+    // spider emblem
+    const em = look.emblem;
+    if (em && em.type !== 'none') {
+      this.drawSpider(ctx, 0, -1.2, em.scale, em.color, em.type);
+    }
 
     // front arm
-    hand = limb(0, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, secondary);
-    this.drawCircle(ctx, hand[0], hand[1], 0.1, primary, black);
+    hand = limb(0, SH, pose.armR[0], 0.38, pose.armR[1], 0.36, 0.17, armsC);
+    this.drawCircle(ctx, hand[0], hand[1], 0.1, glovesC, black);
+
+    // gold arm bands (iron spider / integrated)
+    if (look.goldLines) {
+      const ex = hand[2], ey = hand[3];
+      const bx = ex + (hand[0] - ex) * 0.55;
+      const by = ey + (hand[1] - ey) * 0.55;
+      const ang = Math.atan2(hand[1] - ey, hand[0] - ex);
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(ang);
+      ctx.fillStyle = look.goldLines;
+      ctx.fillRect(-0.045, -0.115, 0.09, 0.23);
+      ctx.restore();
+    }
+
+    // web shooter on the front wrist
+    const sh = look.shooter;
+    if (sh) {
+      const ex = hand[2], ey = hand[3];
+      const bx = ex + (hand[0] - ex) * 0.78;
+      const by = ey + (hand[1] - ey) * 0.78;
+      const ang = Math.atan2(hand[1] - ey, hand[0] - ex);
+      const bw = sh.chunky ? 0.13 : 0.085;
+      const bh = sh.chunky ? 0.14 : 0.11;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#0a0b10';
+      ctx.fillRect(-bw - 0.02, -bh - 0.02, bw * 2 + 0.04, bh * 2 + 0.04);
+      ctx.fillStyle = sh.color;
+      ctx.fillRect(-bw, -bh, bw * 2, bh * 2);
+      const flash = p.shotFlash > 0;
+      ctx.fillStyle = flash ? '#ffffff' : sh.led;
+      if (flash) {
+        ctx.shadowColor = sh.led;
+        ctx.shadowBlur = 10;
+      }
+      ctx.beginPath();
+      ctx.arc(bw * 0.35, 0, flash ? 0.06 : 0.038, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
 
     // head
     this.drawCircle(ctx, 0, -1.66, 0.2, primary, black);
+    if (look.web) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -1.66, 0.2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = look.web;
+      ctx.lineWidth = 0.022;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0.02 + i * 0.08, -1.9);
+        ctx.lineTo(0.02 + i * 0.055, -1.42);
+        ctx.stroke();
+      }
+      for (let j = 0; j < 3; j++) {
+        ctx.beginPath();
+        ctx.moveTo(-0.22, -1.82 + j * 0.1);
+        ctx.quadraticCurveTo(0.02, -1.88 + j * 0.1, 0.24, -1.8 + j * 0.1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (look.sheen) {
+      ctx.strokeStyle = `rgba(255,255,255,${look.sheen * 0.6})`;
+      ctx.lineWidth = 0.045;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, -1.66, 0.14, -1.9, -1.2);
+      ctx.stroke();
+    }
 
-    // eyes: two white lens shapes, scaled by suit
-    const es = suit.eyeScale;
+    // eyes
+    const ey = look.eyes;
+    const es = ey.scale;
+    let rx = 0.068 * es;
+    let ry = 0.05 * es;
+    let rot = -0.3;
+    let rimW = 0.03;
+    if (ey.type === 'tobey') { rx = 0.075 * es; ry = 0.048 * es; rot = -0.55; rimW = 0.038; }
+    else if (ey.type === 'round') { rx = 0.062 * es; ry = 0.062 * es; rot = -0.2; rimW = 0.03; }
+    else if (ey.type === 'big') { rx = 0.085 * es; ry = 0.07 * es; rot = -0.35; rimW = 0.032; }
+    else if (ey.type === 'gold') { rx = 0.08 * es; ry = 0.055 * es; rot = -0.4; rimW = 0.038; }
+    else if (ey.type === 'expressive') {
+      const sp = Math.hypot(p.vx, p.vy);
+      const squint = Math.max(0.55, 1.15 - sp * 0.012);
+      rx = 0.08 * es * (1 + 0.06 * Math.sin(this.time * 2.2));
+      ry = 0.078 * es * squint;
+      rot = -0.25;
+      rimW = 0.03;
+    }
     ctx.save();
-    ctx.translate(0, -1.68);
-    ctx.rotate(-0.25);
-    for (const ex of [0.035, 0.105]) {
+    for (const ex of [0.045, 0.125]) {
+      ctx.save();
+      ctx.translate(ex, -1.68);
+      ctx.rotate(rot);
+      if (ey.type === 'gold') {
+        ctx.shadowColor = ey.color;
+        ctx.shadowBlur = 3;
+      }
       ctx.beginPath();
-      ctx.ellipse(ex, 0, 0.082 * es, 0.062 * es, 0, 0, Math.PI * 2);
-      ctx.fillStyle = hexColor(suit.eyeBorder);
+      ctx.ellipse(0, 0, rx + rimW, ry + rimW, 0, 0, Math.PI * 2);
+      ctx.fillStyle = ey.rim;
       ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(ex, 0, 0.068 * es, 0.05 * es, 0, 0, Math.PI * 2);
-      ctx.fillStyle = hexColor(suit.eye);
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = ey.color;
       ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
+
+    // homemade hoodie collar
+    if (look.hood) {
+      ctx.strokeStyle = '#dfe4ee';
+      ctx.lineWidth = 0.05;
+      ctx.beginPath();
+      ctx.arc(0, -1.5, 0.17, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.fillStyle = '#8a8f99';
+      ctx.fillRect(-0.02, -1.44, 0.05, 0.12);
+    }
 
     ctx.restore();
   }
@@ -828,7 +1280,7 @@ class Renderer {
     ctx.fill();
   }
 
-  draw(player, cam, dt) {
+  draw(player, cam, dt, fx) {
     this.time += dt;
     const ctx = this.ctx;
     const W = this.W;
@@ -887,18 +1339,26 @@ class Renderer {
     ctx.fillStyle = '#26304f';
     ctx.fillRect(0, sy(0), W, Math.max(2, 0.25 * s));
 
-    // rope
+    // rope: organic web is thick and soft, shooter web is thin and bright
     if (player.rope) {
-      ctx.strokeStyle = 'rgba(240,246,255,0.95)';
-      ctx.lineWidth = Math.max(1.5, 0.09 * s);
+      const organic = player.suit.webType === 'organic';
       ctx.lineCap = 'round';
+      ctx.strokeStyle = organic ? 'rgba(250,248,240,0.95)' : 'rgba(205,228,255,0.96)';
+      ctx.lineWidth = Math.max(1.5, (organic ? 0.12 : 0.075) * s);
       ctx.beginPath();
       ctx.moveTo(sx(player.x), sy(player.y + 1.35));
       ctx.lineTo(sx(player.rope.x), sy(player.rope.y));
       ctx.stroke();
+      if (!organic) {
+        ctx.strokeStyle = 'rgba(110,168,255,0.45)';
+        ctx.lineWidth = Math.max(3, 0.2 * s);
+        ctx.stroke();
+      }
     }
 
     this.drawPlayer(ctx, player, sx, sy, s);
+
+    if (fx) fx.draw(ctx, sx, sy, s);
   }
 }
 
@@ -1038,6 +1498,7 @@ const canvas = document.getElementById('game');
 const world = buildWorld();
 const renderer = new Renderer(canvas, world);
 const input = createInput(canvas);
+const fx = new FX();
 
 let suitIndex = 0;
 const player = new Player(world, SUITS[0]);
@@ -1072,8 +1533,12 @@ startBtn.addEventListener('click', () => {
     if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
     if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
   }
+  Sfx.unlock();
   running = true;
 });
+
+window.addEventListener('pointerdown', () => Sfx.unlock(), { passive: true });
+window.addEventListener('keydown', () => Sfx.unlock());
 
 function updateHud() {
   const s = player.suit;
@@ -1094,7 +1559,20 @@ function updateHud() {
   heightEl.textContent = Math.max(0, player.y).toFixed(0);
 }
 
+function onWebShot() {
+  const rope = player.rope;
+  if (!rope) return;
+  const hx = player.x + player.facing * 0.3;
+  const hy = player.y + 1.42;
+  const dx = rope.x - hx;
+  const dy = rope.y - hy;
+  const len = Math.hypot(dx, dy) || 1;
+  fx.burst(hx, hy, dx / len, dy / len, player.suit.webFx);
+  Sfx.thwip(player.suit.sound);
+}
+
 let last = performance.now();
+let hadRope = false;
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1110,6 +1588,9 @@ function frame(now) {
       player.setSuit(SUITS[suitIndex]);
     }
     player.update(dt, input.state);
+    if (player.rope && !hadRope) onWebShot();
+    hadRope = !!player.rope;
+    fx.update(dt);
 
     // camera follows with a little look ahead
     const s = renderer.scale();
@@ -1128,7 +1609,7 @@ function frame(now) {
     cam.y += (ty - cam.y) * k;
   }
 
-  renderer.draw(player, cam, dt);
+  renderer.draw(player, cam, dt, fx);
   if (running) updateHud();
 }
 
