@@ -165,7 +165,6 @@ const City = (function () {
       }
     }
 
-    /* central landmark tower with glowing crown */
     {
       const h = 118, w = 20;
       const st = styles[2];
@@ -189,33 +188,27 @@ const City = (function () {
   function findAnchor(origin, dirX, dirY, dirZ, maxDist) {
     let best = null, bestScore = -Infinity;
     const R = maxDist || 52;
+    const hlen = Math.hypot(dirX, dirZ) || 0.0001;
+    const ux = dirX / hlen, uz = dirZ / hlen;
     for (const b of buildings) {
       const dx = b.cx - origin.x, dz = b.cz - origin.z;
       const dCent = Math.hypot(dx, dz);
-      if (dCent > R + 26) continue;
-      let px, pz;
-      if (dirY > 0.02 && b.h > origin.y + 3) {
-        const t = (b.h - origin.y) / dirY;
-        if (t < 4 || t > R + 30) continue;
-        px = origin.x + dirX * t; pz = origin.z + dirZ * t;
-      } else {
-        const hdirLen = Math.hypot(dirX, dirZ) || 1;
-        const ux = dirX / hdirLen, uz = dirZ / hdirLen;
-        const along = dx * ux + dz * uz;
-        if (along < 8 || along > R + 14) continue;
-        px = origin.x + ux * along; pz = origin.z + uz * along;
-      }
-      if (px < b.minX - 1.5 || px > b.maxX + 1.5 || pz < b.minZ - 1.5 || pz > b.maxZ + 1.5) continue;
+      if (dCent > R + 30) continue;
+      const along = dx * ux + dz * uz;
+      if (along < 4) continue;
+      const px = origin.x + ux * along, pz = origin.z + uz * along;
+      if (px < b.minX - 3 || px > b.maxX + 3 || pz < b.minZ - 3 || pz > b.maxZ + 3) continue;
       const ax = Math.max(b.minX + 0.4, Math.min(b.maxX - 0.4, px));
       const az = Math.max(b.minZ + 0.4, Math.min(b.maxZ - 0.4, pz));
       const ay = b.h;
+      if (ay < origin.y + 2.5) continue;
       const dist = Math.hypot(ax - origin.x, ay - origin.y, az - origin.z);
-      if (dist < 4 || dist > R + 16) continue;
+      if (dist < 4.5 || dist > R + 14) continue;
+      const dirLen = Math.hypot(dirX, dirY, dirZ) || 1;
       const vx = ax - origin.x, vy = ay - origin.y, vz = az - origin.z;
-      const vlen = Math.hypot(vx, vy, vz) || 1;
-      const dot = (vx * dirX + vy * dirY + vz * dirZ) / vlen;
-      if (dot < 0.25) continue;
-      const score = dot * 2 - dist / R;
+      const dot = (vx * dirX + vy * dirY + vz * dirZ) / (dist * dirLen);
+      const horiz = (dx * ux + dz * uz) / (dCent || 1);
+      const score = dot * 1.2 + horiz * 1.2 - dist / R - Math.max(0, ay - origin.y - 38) * 0.05;
       if (score > bestScore) {
         bestScore = score;
         best = { x: ax, y: ay, z: az, building: b, dist: dist };
