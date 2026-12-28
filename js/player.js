@@ -68,7 +68,6 @@ const Player = (function () {
     return SuitLib.SUITS[idx];
   }
 
-  /* ---------- ropes ---------- */
   function ropeVisual(anchor) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
@@ -112,7 +111,6 @@ const Player = (function () {
     }
   }
 
-  /* ---------- web shooter particles (per suit) ---------- */
   const partMatCache = {};
   function particleBurst(origin, dir, cfg, countScale) {
     const n = Math.round((cfg.count || 10) * (countScale || 1));
@@ -167,7 +165,6 @@ const Player = (function () {
     particleBurst(pos, new THREE.Vector3(0, 1, 0), { color: color, count: count, speed: speed, size: size, life: life, spread: 2.0 }, 1);
   }
 
-  /* ---------- collision against buildings + ground ---------- */
   function collide(p) {
     const res = { onGround: false, sideNormal: null, sideBuilding: null };
     if (p.pos.y <= 0) {
@@ -205,7 +202,6 @@ const Player = (function () {
     return res;
   }
 
-  /* ---------- damage / xp ---------- */
   function takeDamage(amount, reason) {
     if (P.invuln > 0 || P.hp <= 0) return;
     P.hp = Math.max(0, P.hp - amount);
@@ -240,7 +236,6 @@ const Player = (function () {
 
   function abilityUnlocked(k) { return P.ab[k] && P.level >= P.ab[k].lvl; }
 
-  /* ---------- abilities ---------- */
   function punch() {
     if (P.punchCd > 0) return;
     P.punchCd = 0.35;
@@ -260,7 +255,7 @@ const Player = (function () {
     if (!abilityUnlocked('ball') || ab.cd > 0) return;
     ab.cd = ab.max;
     Sound.thwipFor({ f0: 2200, f1: 800, q: 4, dur: 0.12, gain: 0.45 });
-    const dir = new THREE.Vector3(cam.dirX, cam.dirY, cam.dirZ).normalize();
+    const dir = new THREE.Vector3(cam.dirX, Math.max(0.06, cam.dirY), cam.dirZ).normalize();
     const v = Villains.nearestInFront(P.pos, dir, 34);
     if (v) dir.copy(v.pos.clone().setY(v.pos.y + 1.3).sub(new THREE.Vector3(P.pos.x, P.pos.y + 1.3, P.pos.z)).normalize());
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0xf4f8ff }));
