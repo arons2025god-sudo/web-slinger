@@ -179,7 +179,7 @@ const Villains = (function () {
 
   function init(sc) {
     scene = sc;
-    addVillain({ type: 'goblin', name: 'GREEN GOBLIN', hp: 160, x: 23, z: 23, color: 0x63e06a, build: buildGoblin, flying: true });
+    addVillain({ type: 'goblin', name: 'GREEN GOBLIN', hp: 160, x: 69, z: 69, color: 0x63e06a, build: buildGoblin, flying: true });
     addVillain({ type: 'electro', name: 'ELECTRO', hp: 170, x: -69, z: 23, color: 0x6fe8ff, build: buildElectro });
     addVillain({ type: 'rhino', name: 'RHINO', hp: 260, x: 69, z: -23, color: 0xb8bcc4, build: buildRhino });
     addVillain({ type: 'docock', name: 'DOCTOR OCTOPUS', hp: 200, x: -23, z: -69, color: 0xffd24a, build: buildDocOck });
@@ -569,7 +569,7 @@ const Villains = (function () {
           v.pos.y = 5 + Math.sin(performance.now() * 0.001 * 1.5 + v.base.x) * 0.8;
           v.parts.glider.rotation.z = Math.sin(performance.now() * 0.002) * 0.06;
         }
-        if (d < 30 && Math.abs(playerPos.y - v.pos.y) < 26) openCircle(v, playerVel);
+        if (d < 24 && Math.abs(playerPos.y - v.pos.y) < 26) openCircle(v, playerVel);
         v.group.position.copy(v.pos);
         continue;
       }
