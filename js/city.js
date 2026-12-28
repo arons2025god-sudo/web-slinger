@@ -191,6 +191,8 @@ const City = (function () {
     const benches = [];
     const cars = [];
     const signs = [];
+    const bands = [];
+    const doors = [];
 
     function addTree(x, z, scale) {
       trees.push({ x: x, z: z, s: scale || (0.85 + rand() * 0.5), tone: rand() });
@@ -213,18 +215,13 @@ const City = (function () {
       colliders.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2, h: h });
       stats.buildings++;
 
-      const bandMat = new THREE.MeshLambertMaterial({ color: style.roof });
-      const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 1.1, d + 0.8), bandMat);
-      band.position.set(cx, h - 0.6, cz);
-      scene.add(band);
+      bands.push({ x: cx, z: cz, y: h - 0.6, sx: w + 0.8, sy: 1.1, sz: d + 0.8, color: style.roof });
 
-      const door = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.0, 0.35), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }));
       const side = Math.floor(rand() * 4);
-      if (side === 0) { door.position.set(cx + (rand() - 0.5) * (w - 8), 1.7, cz + d / 2 + 0.1); }
-      else if (side === 1) { door.position.set(cx + (rand() - 0.5) * (w - 8), 1.7, cz - d / 2 - 0.1); }
-      else if (side === 2) { door.rotation.y = Math.PI / 2; door.position.set(cx + w / 2 + 0.1, 1.7, cz + (rand() - 0.5) * (d - 8)); }
-      else { door.rotation.y = Math.PI / 2; door.position.set(cx - w / 2 - 0.1, 1.7, cz + (rand() - 0.5) * (d - 8)); }
-      scene.add(door);
+      if (side === 0) { doors.push({ x: cx + (rand() - 0.5) * (w - 8), z: cz + d / 2 + 0.1, y: 1.7, rot: 0 }); }
+      else if (side === 1) { doors.push({ x: cx + (rand() - 0.5) * (w - 8), z: cz - d / 2 - 0.1, y: 1.7, rot: 0 }); }
+      else if (side === 2) { doors.push({ x: cx + w / 2 + 0.1, z: cz + (rand() - 0.5) * (d - 8), y: 1.7, rot: Math.PI / 2 }); }
+      else { doors.push({ x: cx - w / 2 - 0.1, z: cz + (rand() - 0.5) * (d - 8), y: 1.7, rot: Math.PI / 2 }); }
 
       if (withDetails && h > 26) {
         const n = 1 + Math.floor(rand() * 3);
@@ -473,12 +470,24 @@ const City = (function () {
       p.set(b.x - Math.sin(b.rot) * 0.4, 1.15, b.z - Math.cos(b.rot) * 0.4); s.set(1, 1, 1); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.rot);
     });
 
+    const col = new THREE.Color();
+    /* cornice bands and lit doorways as instanced meshes (fewer draw calls) */
+    const bandInst = makeInstances(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), bands, function (b, p, q, sc) {
+      p.set(b.x, b.y, b.z); sc.set(b.sx, b.sy, b.sz); q.identity();
+    });
+    for (let i = 0; i < bands.length; i++) { col.setHex(bands[i].color); bandInst.setColorAt(i, col); }
+    if (bandInst.instanceColor) bandInst.instanceColor.needsUpdate = true;
+    const doorInst = makeInstances(new THREE.BoxGeometry(4.2, 3.0, 0.35), new THREE.MeshBasicMaterial({ color: 0xffffff }), doors, function (d, p, q, sc) {
+      p.set(d.x, d.y, d.z); sc.set(1, 1, 1); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), d.rot);
+    });
+    for (let i = 0; i < doors.length; i++) { col.setHex(i % 3 === 0 ? 0xfff1c8 : 0xffe2a8); doorInst.setColorAt(i, col); }
+    if (doorInst.instanceColor) doorInst.instanceColor.needsUpdate = true;
+
     stats.cars = cars.length;
     const carMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     const carBody = makeInstances(new THREE.BoxGeometry(4.3, 1.0, 1.9), carMat, cars, function (c, p, q, s) {
       p.set(c.x, 0.85, c.z); s.set(1, 1, 1); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.rot);
     });
-    const col = new THREE.Color();
     for (let i = 0; i < cars.length; i++) { col.setHex(cars[i].color); carBody.setColorAt(i, col); }
     if (carBody.instanceColor) carBody.instanceColor.needsUpdate = true;
     makeInstances(new THREE.BoxGeometry(2.3, 0.75, 1.7), new THREE.MeshLambertMaterial({ color: 0x161a26 }), cars, function (c, p, q, s) {
