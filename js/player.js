@@ -85,11 +85,19 @@ const Player = (function () {
     if (!anchor) return false;
     const hand = new THREE.Vector3(P.pos.x, P.pos.y + HAND_Y, P.pos.z);
     const a = new THREE.Vector3(anchor.x, anchor.y, anchor.z);
-    const len = Math.max(6, Math.min(58, hand.distanceTo(a) * 0.985));
+    const len = Math.max(6, Math.min(58, hand.distanceTo(a) * 0.97));
     const vis = ropeVisual(anchor);
     P.ropes[slot] = { anchor: a, length: len, vis: vis };
     const dir = a.clone().sub(hand).normalize();
-    P.vel.addScaledVector(dir, 2.2);
+    if (P.onGround) {
+      P.onGround = false;
+      P.climbing = false;
+      P.vel.y = Math.max(P.vel.y, 7.4);
+      const f = new THREE.Vector3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
+      P.vel.addScaledVector(f, 3.6);
+    } else {
+      P.vel.addScaledVector(dir, 2.2);
+    }
     shootEffects(dir);
     return true;
   }
